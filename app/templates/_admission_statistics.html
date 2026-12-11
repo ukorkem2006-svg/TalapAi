@@ -1,0 +1,96 @@
+{% from '_icons.html' import icon %}
+<details class="admission-stats path-card" id="admission-statistics">
+  <summary class="admission-stats-summary">
+    <span class="path-icon" aria-hidden="true">{{ icon('library', 22) }}</span>
+    <span>
+      <strong>Қабылдау және еңбек нарығы статистикасы</strong>
+      <small>Қазақстан бойынша ресми деректер</small>
+    </span>
+    <span class="admission-stats-chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="admission-stats-grid">
+    <section class="admission-stats-panel" aria-labelledby="admission-enrollment-title">
+      <h2 id="admission-enrollment-title">ЖОО-ға қабылданғандар</h2>
+      <p>Қазақстан бойынша грантпен және ақылы оқуға жаңадан қабылданған студенттер.</p>
+      <ul class="admission-stats-bars">
+        {% set enrollment = [
+          ('2023–2024', 171.7, '171,7 мың', 'https://stat.gov.kz/industries/economy/national-/publications/9426/'),
+          ('2024–2025', 183.6, '183,6 мың', 'https://stat.gov.kz/industries/social-statistics/stat-edu-science-inno/publications/196781/'),
+          ('2025–2026', 208.9, '208,9 мың', 'https://stat.gov.kz/industries/social-statistics/stat-edu-science-inno/publications/304823/')
+        ] %}
+        {% for year, thousands, label, source in enrollment %}
+        <li>
+          <a href="{{ source }}" target="_blank" rel="noopener noreferrer" aria-label="Ұлттық статистика бюросы, {{ year }} оқу жылы">{{ year }}</a>
+          <span class="admission-stats-bar" aria-hidden="true"><meter min="0" max="225" value="{{ thousands }}"></meter></span>
+          <strong>{{ label }}</strong>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="admission-stats-note">2026–2027 оқу жылы бойынша салыстырмалы ұлттық қабылдау дерегі әзірге қолжетімсіз.</p>
+    </section>
+    <section class="admission-stats-panel" aria-labelledby="admission-funding-title">
+      <h2 id="admission-funding-title">Бакалавриат гранттары</h2>
+      <table class="admission-stats-table">
+        <thead>
+          <tr><th scope="col">Оқу жылы</th><th scope="col">Бөлінген грант</th><th scope="col">Өтініш</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="https://www.gov.kz/org/sci/press/news/details/821909?lang=kk" target="_blank" rel="noopener noreferrer" aria-label="Ғылым және жоғары білім министрлігі, 2024–2025">2024–2025</a></th>
+            <td>78 219</td><td><a href="https://www.gov.kz/org/sci/press/news/details/821372?lang=kk" target="_blank" rel="noopener noreferrer" aria-label="Ғылым және жоғары білім министрлігі, 2024 жылғы 104 121 өтініш">104 121</a></td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://www.gov.kz/org/sci/press/news/details/1047771?lang=kk" target="_blank" rel="noopener noreferrer" aria-label="Ғылым және жоғары білім министрлігі, 2025–2026">2025–2026</a></th>
+            <td><a href="https://www.gov.kz/org/sci/documents/details/943867" target="_blank" rel="noopener noreferrer" aria-label="Ғылым және жоғары білім министрлігі, 2025 жылы бөлінген 77 084 грант">77 084</a></td><td>112 873</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://www.gov.kz/org/sci/press/news/details/1270880?lang=kk" target="_blank" rel="noopener noreferrer" aria-label="Ғылым және жоғары білім министрлігі, 2026–2027">2026–2027</a></th>
+            <td><a href="https://www.gov.kz/org/sci/press/news/details/1330884?lang=kk" target="_blank" rel="noopener noreferrer" aria-label="Ғылым және жоғары білім министрлігі, 2026 жылы бөлінген 75 371 грант">75 371</a></td><td>127 041</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="admission-stats-note">2024 және 2025 жылғы конкурстарда мемлекеттік тапсырыстың 99%-ы игерілді. Кестеде бөлінген орындар мен тіркелген өтініштер көрсетілген. Грант иегерлерін министрлік конкурс қорытындысында жариялайды.</p>
+    </section>
+    <section class="admission-stats-panel" aria-labelledby="admission-scores-title">
+      <h2 id="admission-scores-title">ҰБТ шегі және грантқа өту балы</h2>
+      <p>ҰБТ-ның ең төменгі жалпы балы</p>
+      <dl class="admission-stats-pairs">
+        <div><dt>Педагогика және құқық</dt><dd>75</dd></div>
+        <div><dt>Денсаулық сақтау</dt><dd>70</dd></div>
+        <div><dt>Ұлттық ЖОО</dt><dd>65</dd></div>
+        <div><dt>Басқа ЖОО, ауыл шаруашылығы және ветеринария</dt><dd>50</dd></div>
+      </dl>
+      <p class="admission-stats-note">Пәндер бойынша да жеке шек бар. ЖОО жоғары шек белгілеуі мүмкін.</p>
+      <p class="admission-stats-source"><a href="https://testcenter.kz/?page_id=23360" target="_blank" rel="noopener noreferrer">Ұлттық тестілеу орталығының талаптары</a></p>
+      <h3>2026 жылғы грант конкурсының нәтижесі</h3>
+      <p>Жалпы конкурс бойынша күндізгі толық оқу нысанындағы грант иегерлері және олардың ең төменгі балы.</p>
+      <table class="admission-stats-table">
+        <thead>
+          <tr><th scope="col">Бағдарлама тобы</th><th scope="col">Иегерлер</th><th scope="col">Балл</th></tr>
+        </thead>
+        <tbody>
+          {% set roster = 'https://www.gov.kz/uploads/2026/8/7/9f5001ceea340a035bacebc8883be8e1_original.50845887.pdf' %}
+          <tr><th scope="row"><a href="{{ roster }}#page=4" target="_blank" rel="noopener noreferrer">B001 Педагогика және психология</a></th><td>167</td><td>96</td></tr>
+          <tr><th scope="row"><a href="{{ roster }}#page=198" target="_blank" rel="noopener noreferrer">B049 Құқық</a></th><td>135</td><td>126</td></tr>
+          <tr><th scope="row"><a href="{{ roster }}#page=428" target="_blank" rel="noopener noreferrer">B057 Ақпараттық технологиялар</a></th><td>2 929</td><td>100</td></tr>
+        </tbody>
+      </table>
+      <p class="admission-stats-note">Сілтемелер министрліктің ресми тізімін (PDF) ашады. Кесте квота мен нысаналы конкурстарды қамтымайды. Грантқа өту балы жылға, бағдарлама тобына, ЖОО мен конкурс санатына қарай өзгереді.</p>
+    </section>
+    <section class="admission-stats-panel" aria-labelledby="admission-work-title">
+      <h2 id="admission-work-title">Бос орындар және кадр тапшылығы</h2>
+      <h3>Enbek.kz хабарландырулары</h3>
+      <p>2026 жылғы қаңтар–қыркүйекте <strong>1 млн-нан астам</strong> бос жұмыс орны жарияланды.</p>
+      <dl class="admission-stats-pairs">
+        <div><dt>Білім беру</dt><dd>26,3%</dd></div>
+        <div><dt>Денсаулық сақтау және әлеуметтік қызметтер</dt><dd>8,5%</dd></div>
+        <div><dt>Өңдеу өнеркәсібі</dt><dd>7,2%</dd></div>
+      </dl>
+      <p class="admission-stats-source"><a href="https://www.gov.kz/org/enbek/press/news/details/1310734?lang=kk" target="_blank" rel="noopener noreferrer">Еңбек министрлігі · 14.10.2026</a></p>
+      <h3>Дәрігерлер тапшылығы</h3>
+      <p>Денсаулық сақтау министрлігінің 2026 жылғы бағалауы бойынша, елде <strong>шамамен 3,9 мың дәрігер</strong> жетіспейді.</p>
+      <p class="admission-stats-note">Бос орындардың үлесі Enbek.kz хабарландырулары бойынша есептелген. Өзге салалардағы нақты кадр тапшылығы бойынша салыстырмалы ресми дерек қолжетімсіз.</p>
+      <p class="admission-stats-source"><a href="https://www.gov.kz/org/ulytau-densaulyk/press/news/details/1268154" target="_blank" rel="noopener noreferrer">Денсаулық сақтау министрлігінің мәліметі</a></p>
+    </section>
+  </div>
+</details>

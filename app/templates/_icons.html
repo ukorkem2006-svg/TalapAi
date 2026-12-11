@@ -1,0 +1,3 @@
+{% macro icon(name, size=20) -%}
+<img class="talap-icon" src="{{ url_for('static', filename='lucide/' ~ name ~ '.svg') }}" width="{{ size }}" height="{{ size }}" alt="" aria-hidden="true">
+{%- endmacro %}

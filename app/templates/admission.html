@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Қабылдауға дайындық — TALAP AI{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pathway.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='admission-stats.css') }}">
+<script type="module" src="{{ url_for('static', filename='admission.js') }}"></script>
+{% endblock %}
+{% block content %}
+{% set school = universities[0] %}
+<section class="path-hero admission-hero">
+  <div class="path-hero-copy">
+    <h1>Қабылдауға дайындал</h1>
+    <p>Университетті таңда, ресми ақпаратты тексер және келесі қадамды жоспарыңа қос.</p>
+  </div>
+  <div class="admission-school">
+    <label for="admission-school">Таңдаған университет</label>
+    <select id="admission-school" disabled>
+      {% for u in universities %}<option value="{{ u.slug }}">{{ u.name }}</option>{% endfor %}
+    </select>
+    <a id="admission-school-link" href="{{ url_for('main.university_detail', slug=school.slug) }}">Университет карточкасы</a>
+  </div>
+</section>
+<a class="grant-entry" href="{{ url_for('main.grant_readiness') }}">
+  <span class="grant-entry-icon">{{ icon('award', 28) }}</span>
+  <span><strong>Грантқа дайындық тесті</strong><small>5 сұраққа жауап беріп, қай қадамды қайталау керегін біл.</small></span>
+  {{ icon('arrow-right') }}
+</a>
+<div class="admission-layout">
+  <section class="path-card admission-desk" aria-labelledby="admission-desk-title">
+    <div class="admission-panel-head">
+      <img src="{{ url_for('static', filename='mentor-avatar.png') }}" alt="" width="50" height="50">
+      <div><h2 id="admission-desk-title">TALAP AI кеңесшісі</h2><p>Қабылдау туралы дайын тақырыптар</p></div>
+    </div>
+    <div class="admission-desk-body">
+      <div class="path-chips" role="group" aria-label="Қабылдау тақырыптары">
+        {% for key, topic in topics.items() %}
+        <button class="path-chip" type="button" data-admission-topic="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" disabled>{{ topic.label }}</button>
+        {% endfor %}
+      </div>
+      <div id="admission-answer" class="admission-answer" aria-live="polite">
+        <p id="admission-question" class="admission-question">{{ topics.documents.question }}</p>
+        <div class="admission-reply">
+          <h3 id="admission-answer-school">{{ school.name }}</h3>
+          <p id="admission-answer-text">{{ topics.documents.text }}</p>
+          <div class="portal-actions">
+            <a id="admission-source" class="path-button path-button-soft" href="{{ school.admission }}" target="_blank" rel="noopener noreferrer">Ресми сайтты ашу</a>
+            <button id="admission-add" type="button" class="path-button path-button-primary" hidden>Қадамды жоспарға қосу</button>
+          </div>
+        </div>
+      </div>
+      <p id="admission-status" class="path-quiet" role="status" hidden></p>
+      <div class="admission-links">
+        <a href="https://certificate.testcenter.kz/" target="_blank" rel="noopener noreferrer" data-ui="certificate">ҰБТ сертификатын ҰТО-дан тексеру</a>
+        <a id="admission-guide" href="{{ url_for('main.guide_detail', slug='documents') }}">Толық нұсқаулық</a>
+        <a id="admission-chat" href="{{ url_for('main.chat') }}">TALAP AI чатынан сұрау</a>
+      </div>
+    </div>
+  </section>
+  <div class="admission-side">
+    {% include '_admission_tasks.html' %}
+    <div class="path-side-links">
+      <a class="path-button path-button-soft" href="{{ url_for('main.university_compare') }}">ЖОО салыстыру</a>
+      <a class="path-button path-button-soft" href="{{ url_for('main.careers') }}">Мамандық таңдау</a>
+    </div>
+  </div>
+</div>
+{% include '_admission_statistics.html' %}
+{% include '_admission_data.html' %}
+{% endblock %}

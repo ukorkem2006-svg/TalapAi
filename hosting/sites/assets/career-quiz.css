@@ -1,0 +1,163 @@
+.career-hero .career-hero-meta {
+  margin-top: 17px;
+  color: #e5ddff;
+  font-size: .875rem;
+}
+
+.career-hero-meta a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.career-method, .career-trial { scroll-margin-top: 105px; }
+.career-method p { max-width: 76ch; }
+
+.orientation-form {
+  --quiz-ink: #3b2676;
+  --quiz-purple: #5437bc;
+  --quiz-line: #e1d8ee;
+  border-top: 4px solid var(--quiz-purple);
+}
+
+.orientation-chapters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+form.orientation-form .orientation-chapters button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--quiz-line);
+  border-radius: 12px;
+  background: #faf8ff;
+  color: #55476e;
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.orientation-chapters button span,
+.orientation-rating,
+.orientation-domain span {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ede7f8;
+  color: var(--quiz-ink, #3b2676);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.orientation-form .orientation-chapters button:disabled { cursor: default; }
+.orientation-form .orientation-chapters button:enabled:hover { border-color: var(--quiz-purple); }
+.orientation-form .orientation-chapters button[data-complete] { background: #f0faf6; border-color: #c7e8d8; color: #245644; }
+.orientation-chapters button[data-complete] span { background: #d5efe2; color: #245644; }
+.orientation-form .orientation-chapters button[aria-current] { border-color: var(--quiz-purple); background: #eee7ff; color: var(--quiz-ink); }
+.orientation-chapters button[aria-current] span { background: var(--quiz-purple); color: #fff; }
+
+.orientation-question-stage {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  min-height: 190px;
+  margin: 0 0 22px;
+  padding: clamp(16px, 4vw, 32px);
+  border: 1px solid #e6dcf6;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 100% 0, #e3d9ff, transparent 60%), #f8f5ff;
+}
+
+.orientation-question-context { display: grid; gap: 6px; }
+.orientation-question-context p { margin: 0; color: #5b4d73; }
+.orientation-count { margin: 0; color: #52358c; font-size: .875rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.orientation-question-stage h2 { margin: 0; color: #241742; line-height: 1.2; }
+
+.orientation-options { margin-bottom: 22px; }
+.orientation-options legend { margin-bottom: 10px; color: #372755; font-weight: 750; }
+.orientation-options label {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 88px;
+  background: #fff;
+  color: #392958;
+  text-align: center;
+}
+
+.orientation-options label:hover { border-color: #927ad1; }
+.orientation-options label:has(input:focus-visible) { outline: 2px solid var(--quiz-purple); outline-offset: 3px; }
+.orientation-options label:has(input:checked) { box-shadow: inset 0 0 0 1px var(--quiz-purple); }
+.orientation-options label:has(input:checked) .orientation-rating { background: var(--quiz-purple); color: #fff; }
+.orientation-options input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+
+.orientation-actions, .orientation-result-actions, .orientation-recommendation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.orientation-actions { padding-top: 16px; border-top: 1px solid var(--quiz-line); }
+.orientation-form .orientation-actions button.path-button { font-size: .875rem; }
+.orientation-form .orientation-actions button.path-button-soft { border: 1px solid #e5dcfc; background: #f0eafd; color: var(--quiz-ink); }
+.orientation-form .orientation-actions button.path-button-soft:hover:enabled { background: #e5dbfa; }
+.orientation-form .orientation-actions button.path-button-primary { background: var(--quiz-purple); }
+.orientation-form .orientation-actions button.path-button-primary:hover:enabled { background: #4129a4; }
+.orientation-actions #orientation-next { margin-inline-start: auto; }
+.orientation-actions #orientation-back span, .orientation-recommendation-actions a span { margin-inline: 4px; }
+
+.orientation-result-heading {
+  margin: 0 0 18px;
+  padding: clamp(18px, 4vw, 32px);
+  border-radius: 17px;
+  background: radial-gradient(at top right, #6c4dc1, transparent 64%), #302259;
+  color: #fff;
+}
+
+.orientation-result-heading h2 { margin: 6px 0; font-size: clamp(1.55rem, 3.8vw, 2.45rem); color: inherit; }
+.orientation-result-heading p { margin: 0; color: #f0e9ff; }
+.orientation-result .career-recommendations { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.orientation-result .career-recommendation { display: flex; flex-direction: column; padding: 17px; }
+.orientation-result .career-recommendation[hidden] { display: none; }
+.orientation-result .career-recommendation .orientation-domain { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; color: var(--path-ink); font-weight: 750; }
+.orientation-domain span { border-radius: 8px; background: var(--path-tint); color: var(--path-ink); }
+.orientation-recommendation-actions { margin-top: auto; padding-top: 11px; }
+.orientation-recommendation-actions .path-button { text-decoration: none; }
+.orientation-recommendation-actions .path-button-primary { background: var(--path-ink); color: #fff; }
+
+.orientation-profile { margin-top: 21px; }
+.orientation-profile h3 { margin: 0 0 8px; }
+.orientation-profile .orientation-scores { margin: 0; }
+.orientation-profile .orientation-score { border: 1px solid transparent; }
+.orientation-profile .orientation-score[data-lead] { border-color: var(--path-ink); background: var(--path-tint); }
+.orientation-profile .orientation-score meter { height: 9px; margin-top: 5px; }
+.orientation-result-actions { margin-top: 19px; }
+
+@media (max-width: 760px) {
+  .orientation-form .orientation-options { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .orientation-options label { min-height: 78px; }
+}
+
+@media (max-width: 560px) {
+  .orientation-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .orientation-form .orientation-options { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .orientation-options label { flex-direction: row; justify-content: flex-start; min-height: 42px; text-align: left; }
+  .orientation-question-stage { min-height: 132px; }
+}
+
+@media (max-width: 420px) {
+  .orientation-actions #orientation-return:not([hidden]) { order: 1; flex-basis: 100%; }
+}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Университеттер — TALAP AI Campus{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pathway.css') }}">
+<script src="{{ url_for('static', filename='campus.js') }}" defer></script>
+<script src="{{ url_for('static', filename='planner.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<section class="v5-directory-hero reveal is-visible">
+  <div class="v5-eyebrow"><span class="v5-pip"></span> TALAP CAMPUS / UNIVERSITY EXPLORER</div>
+  <h1>Өзіңе жақын <em>университетті</em> тап.</h1>
+  <p>Қай қалада оқығың келеді? IT, ғылым, педагогика немесе бизнес пе? Бір жерде салыстыр, кейін ресми ақпаратты аш.</p>
+  <div class="v5-dir-find"><label for="university-search" class="sr-only">Университет немесе қаланы іздеу</label><span>⌕</span><input id="university-search" type="search" placeholder="Мысалы: Қызылорда, IT, Astana, Қорқыт..." autocomplete="off"><span class="v5-search-hint">ІЗДЕУ</span></div>
+  <div class="v5-dir-filters" role="group" aria-label="Қала бойынша сүзгі"><button class="active" type="button" data-city="all" aria-pressed="true">Барлығы <span>{{ universities|length }}</span></button>{% for city in ['Қызылорда', 'Астана', 'Алматы', 'Қаскелең', 'Шымкент'] %}<button type="button" data-city="{{ city }}" aria-pressed="false">{{ city }}</button>{% endfor %}</div>
+  <div class="directory-filters-extra">
+    <label class="directory-interest" for="directory-interest">Мамандық бағыты
+      <select id="directory-interest" disabled><option value="">Барлық бағыттар</option>{% for key, direction in directions.items() %}<option value="{{ key }}">{{ direction.name }}</option>{% endfor %}</select>
+    </label>
+    <label class="directory-housing"><input type="checkbox" id="directory-housing" disabled> Жатақханасы бар</label>
+  </div>
+  <div class="v5-dir-decor" aria-hidden="true">✦</div>
+</section>
+<div class="v5-directory-head campus-toolbar">
+  <div><h2>Қазақстан университеттері</h2><div class="v5-result-count" id="university-count" aria-live="polite">{{ universities|length }} нәтиже</div></div>
+  <div class="portal-actions">
+    <a class="portal-button portal-button-soft" href="{{ url_for('main.planner') }}#saved-universities">★ Таңдаулылар</a>
+    <a class="portal-button portal-button-primary" href="{{ url_for('main.university_compare') }}">◫ Салыстыру</a>
+  </div>
+</div>
+<p class="planner-storage" data-bookmark-status role="status" hidden></p>
+<div class="v5-campus-grid v5-directory-grid" id="university-grid">
+{% for u in universities %}
+  <article class="v5-campus-card v5-card-{{ u.accent }} {% if u.featured %}is-featured{% endif %}" data-university="{{ (u.name ~ ' ' ~ u.short ~ ' ' ~ u.city ~ ' ' ~ u.areas|join(' ') ~ ' ' ~ u.aliases|default(''))|lower }}" data-city="{{ u.city }}" data-interests="{{ school_directions[u.slug]|join(' ') }}" {% if u.housing %}data-housing{% endif %}>
+    <div class="v5-campus-cover">
+      {% if u.campus_image %}<img src="{{ u.campus_image }}" alt="{{ u.name }} кампусы" loading="lazy">{% else %}<div class="v5-campus-pattern" aria-hidden="true">{{ u.emoji }}</div>{% endif %}
+      {% if u.featured %}<span class="v5-featured-ribbon">★ TALAP таңдауы</span>{% else %}<span class="v5-campus-badge">{{ u.city }}</span>{% endif %}
+      <span class="v5-campus-brand"><span class="uni-logo-wrap"><span class="uni-logo-fallback">{{ u.short[:2]|upper }}</span>{% if u.logo_url %}<img class="uni-logo-img" src="{{ u.logo_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" data-uni-logo>{% endif %}</span><span class="v5-campus-short">{{ u.short }}</span></span>
+    </div>
+    <div class="v5-campus-content"><div class="v5-campus-meta"><span>⌖ {{ u.city }}</span></div><h3>{{ u.name }}</h3><p>{{ u.tagline }}</p><div class="v5-campus-tags">{% for area in u.areas[:3] %}<span>{{ area }}</span>{% endfor %}</div>
+      <div class="campus-card-actions">
+        <a class="v5-campus-open" href="{{ url_for('main.university_detail', slug=u.slug) }}">Толығырақ</a>
+        <button class="campus-bookmark" type="button" data-bookmark="{{ u.slug }}" aria-pressed="false" aria-label="{{ u.name }} · Таңдаулыға сақтау" hidden><span aria-hidden="true">☆</span> Сақтау</button>
+      </div>
+      {% if u.housing %}<a class="path-quiet directory-housing-label" href="{{ url_for('main.admission', school=u.slug, topic='dorm') }}">Жатақхана туралы</a>{% endif %}
+      <label class="directory-compare-option" hidden>
+        <input type="checkbox" name="university" value="{{ u.slug }}" form="directory-compare"
+               aria-label="{{ u.name }} · салыстыруға қосу" data-compare-name="{{ u.short }}">
+        <span>Салыстыруға қосу</span>
+      </label>
+    </div>
+  </article>
+{% endfor %}
+</div>
+<div class="v5-empty" id="university-empty" hidden>Бұл сүзгілерге сәйкес университет табылмады. Қаланы, бағытты немесе іздеу сөзін өзгертіп көр.</div>
+<aside class="v5-disclaimer">ⓘ Ақпарат оқу жобасы үшін жинақталған. Грант, оқу ақысы, өту балы және қабылдау мерзімдері университеттердің ресми сайттарында нақтыланады.</aside>
+<form id="directory-compare" class="directory-compare-bar" action="{{ url_for('main.university_compare') }}" method="get" hidden>
+  <div><p id="directory-compare-status" role="status"></p><small id="directory-compare-schools"></small></div>
+  <div class="portal-actions">
+    <button type="reset" class="path-button path-button-soft">Тазалау</button>
+    <button type="submit" class="path-button path-button-primary" disabled>Салыстыру</button>
+  </div>
+</form>
+{% endblock %}

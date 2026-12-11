@@ -1,0 +1,11 @@
+<template id="admission-data" data-plan-url="{{ url_for('main.planner') }}#admission-tasks">
+  {% for u in universities %}
+  <span data-school="{{ u.slug }}" data-name="{{ u.name }}" data-housing="{{ u.housing }}"
+        data-admission="{{ u.admission }}" data-page="{{ url_for('main.university_detail', slug=u.slug) }}"></span>
+  {% endfor %}
+  {% for key, topic in topics.items() %}
+  <span data-topic="{{ key }}" data-label="{{ topic.label }}" data-action="{{ topic.action }}" data-text="{{ topic.text }}"
+        data-question="{{ topic.question }}" data-guide="{{ url_for('main.guide_detail', slug=key) }}"
+        data-source="{{ topic.source|default('') }}" data-source-label="{{ topic.source_label|default('') }}"></span>
+  {% endfor %}
+</template>

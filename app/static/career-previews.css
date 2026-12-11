@@ -1,0 +1,108 @@
+.career-job-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 12px;
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.career-job-list a {
+  display: inline-flex;
+  gap: 5px;
+  color: var(--path-ink);
+  font-weight: 750;
+  text-underline-offset: 3px;
+}
+
+.profession-directory { margin-top: 34px; }
+.profession-previews { display: grid; gap: 8px; }
+.profession-preview { min-width: 0; }
+
+.profession-preview summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+  border-radius: inherit;
+  cursor: pointer;
+  list-style: none;
+}
+
+.profession-preview summary::-webkit-details-marker { display: none; }
+.profession-preview summary:hover { background: var(--path-tint); }
+.profession-preview summary:focus-visible { outline: 3px solid var(--path-ink); outline-offset: 2px; }
+.profession-preview[open] summary { border-bottom: 1px solid var(--path-tint); }
+
+.profession-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--path-tint);
+  color: var(--path-ink);
+  font-size: 1.2rem;
+}
+
+.profession-label { display: grid; gap: 2px; }
+.profession-name { font-size: 1.0625rem; font-weight: 800; }
+.profession-direction { color: #514966; font-size: .875rem; }
+
+.profession-chevron {
+  width: 9px;
+  height: 9px;
+  margin: 0 3px 4px auto;
+  border-right: 2px solid var(--path-ink);
+  border-bottom: 2px solid var(--path-ink);
+  transform: rotate(45deg);
+}
+
+.profession-preview[open] .profession-chevron { transform: rotate(225deg); margin-bottom: -4px; }
+
+.profession-content {
+  display: grid;
+  gap: 18px;
+  padding: 16px;
+  scroll-margin-top: 150px;
+}
+
+.profession-facts,
+.profession-media {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.profession-facts > div {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--path-tint);
+}
+
+.profession-facts dt { color: var(--path-ink); font-weight: 800; }
+.profession-facts dd { margin: 3px 0 0; line-height: 1.45; }
+.profession-media figure { min-width: 0; margin: 0; }
+
+.profession-media img,
+.profession-media iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 12px;
+  background: #19152b;
+}
+
+.profession-media img { object-fit: cover; }
+.profession-media figcaption { margin-top: 6px; color: #514966; font-size: .875rem; line-height: 1.45; }
+.profession-media figcaption a { color: var(--path-ink); font-weight: 700; text-underline-offset: 3px; }
+.profession-media figcaption p { margin: 5px 0 0; }
+
+@media (max-width: 600px) {
+  .profession-facts, .profession-media { grid-template-columns: minmax(0, 1fr); }
+  .profession-content { padding: 12px; }
+}

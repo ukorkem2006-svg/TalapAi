@@ -1,0 +1,10 @@
+<form class="search-box" action="{{ url_for('main.search') }}" method="get" role="search" data-suggest-url="{{ url_for('main.api_suggest') }}">
+  <div class="search-field">
+    <span class="search-icon" aria-hidden="true">🔍</span>
+    <input id="q" name="q" type="search" maxlength="300" value="{{ q or '' }}"
+           placeholder="Мысалы: қандай құжаттар қажет?" data-ui-placeholder="searchPrompt" autocomplete="off" aria-label="Сұрағыңыз" data-ui-label="question"
+           role="combobox" aria-expanded="false" aria-controls="suggest-list" aria-autocomplete="list">
+    <button type="submit" data-ui="search">Іздеу</button>
+  </div>
+  <ul id="suggest-list" class="suggest" role="listbox" aria-label="Подсказкалар" hidden></ul>
+</form>

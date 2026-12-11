@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">{% endblock %}
+{% block content %}
+<div class="admin-workspace{% if not is_admin %} admin-workspace-guest{% endif %}">
+  {% if is_admin %}
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-label">{{ icon('list-checks', 18) }} Әкімші құралдары</div>
+      <nav class="admin-nav" aria-label="Әкімші мәзірі">
+        {% for endpoint, title, glyph, pages in [
+          ('admin_home', 'Шолу', 'compass', ['main.admin_home']),
+          ('admin_faq', 'FAQ', 'library', ['main.admin_faq', 'main.admin_faq_edit', 'main.admin_faq_new']),
+          ('admin_log', 'Сұрау журналы', 'list-checks', ['main.admin_log']),
+          ('admin_feedback', 'Бағалаулар', 'message-circle', ['main.admin_feedback']),
+          ('admin_backup', 'Сақтық көшірмелер', 'download', ['main.admin_backup']),
+          ('admin_password', 'Құпия сөз', 'clipboard-check', ['main.admin_password'])
+        ] %}
+          <a href="{{ url_for('main.' ~ endpoint) }}"{% if request.endpoint in pages %} aria-current="page"{% endif %}>
+            {{ icon(glyph, 17) }} {{ title }}
+          </a>
+        {% endfor %}
+      </nav>
+      <form method="post" action="{{ url_for('main.admin_logout') }}" class="admin-signout">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link" type="submit">{{ icon('arrow-right', 16) }} Шығу</button>
+      </form>
+    </aside>
+  {% endif %}
+  <div class="admin-content">
+    {% block admin_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ q + ' — ' if q }}Іздеу{% endblock %}
+{% block content %}
+<section class="search-top">
+  <h1>Іздеу</h1>
+  {% include "_searchbox.html" %}
+</section>
+
+{% if error %}<p class="alert error">{{ error }}</p>{% endif %}
+
+{% if result %}
+  {% if result.answered %}
+    <p class="muted">Табылған жауаптар: {{ result.results|length }}</p>
+    {% for r in result.results %}
+      <article class="card result">
+        <div class="result-meta">
+          <span class="tag">{{ r.category }}</span>
+          <span class="score" title="Сәйкестік дәрежесі">{{ (r.score * 100)|round|int }}%</span>
+        </div>
+        <h2><a href="{{ url_for('main.faq_detail', faq_id=r.faq_id) }}">{{ r.question }}</a></h2>
+        <p>{{ r.answer }}</p>
+      </article>
+    {% endfor %}
+  {% else %}
+    <div class="card empty">
+      <h2>Жауап табылмады</h2>
+      <p>Сұрағыңызды басқа сөзбен жазып көріңіз, <a href="{{ url_for('main.categories') }}">санаттарды қараңыз</a> немесе қабылдау комиссиясына хабарласыңыз.</p>
+    </div>
+    {% if hints %}
+      <h2 class="section-title">Мүмкін, мыналарды іздеген шығарсыз</h2>
+      <ul class="faq-list">
+        {% for h in hints %}<li><a href="{{ url_for('main.search', q=h.question) }}"><span class="faq-title">{{ h.question }}</span><span class="tag">{{ h.icon }} {{ h.category }}</span></a></li>{% endfor %}
+      </ul>
+    {% endif %}
+  {% endif %}
+{% elif not error %}
+  <p class="muted">Сұрағыңызды енгізіңіз немесе төмендегі танымал сұрақтардың бірін таңдаңыз.</p>
+  <ul class="faq-list">
+    {% for p in popular %}<li><a href="{{ url_for('main.search', q=p.question) }}"><span class="faq-title">{{ p.question }}</span><span class="tag">{{ p.icon }} {{ p.category }}</span></a></li>{% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

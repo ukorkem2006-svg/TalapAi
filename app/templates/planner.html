@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Жоспарым — TALAP AI{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pathway.css') }}">
+<script src="{{ url_for('static', filename='planner.js') }}" defer></script>
+<script type="module" src="{{ url_for('static', filename='admission.js') }}"></script>
+{% endblock %}
+{% block content %}
+<section class="portal-page-hero planner-hero">
+  <div>
+    <h1>Менің жоспарым</h1>
+    <p>Дайындық қадамдарын белгіле, ұнаған университеттерді сақта және оқуға уақыт бөл.</p>
+    <div class="portal-actions">
+      <a class="portal-button portal-button-coral" href="#student-plan">✓ Қадамдарды белгілеу</a>
+      <a class="portal-button portal-button-glass" href="#focus-timer">◷ Таймерді ашу</a>
+    </div>
+  </div>
+  <img src="{{ url_for('static', filename='mentor-avatar.png') }}" alt="" width="210" height="210">
+</section>
+
+<noscript><p class="portal-panel">Жоспарды сақтау мен таймерге JavaScript қажет. Нұсқаулықтар мен салыстыру осы күйде де қолжетімді.</p></noscript>
+<div class="planner-grid">
+  <section class="portal-panel" id="student-plan" aria-labelledby="student-plan-title">
+    <div class="portal-panel-heading">
+      <span class="portal-icon tone-peach" aria-hidden="true">✓</span>
+      <div><h2 id="student-plan-title">Дайындық қадамдары</h2><p>Прогресс осы браузерде сақталады.</p></div>
+    </div>
+    <div class="planner-progress" data-planner-interactive hidden>
+      <progress id="planner-progress" value="0" max="6" aria-label="Жоспар прогресі"></progress>
+      <span id="planner-count" aria-live="polite">0 / 6</span>
+    </div>
+    {% set steps = [
+      ('career', 'Өзіме сай мамандықтарды зерттедім', url_for('main.careers')),
+      ('campus', 'Университеттерді салыстырдым', url_for('main.university_compare')),
+      ('requirements', 'Қабылдау талаптарын қарап шықтым', url_for('main.guide_detail', slug='apply')),
+      ('documents', 'Құжаттар тізімін тексердім', url_for('main.guide_detail', slug='documents')),
+      ('housing', 'Жатақхана мен жол шығынын жоспарладым', url_for('main.guide_detail', slug='dorm')),
+      ('study', 'Апталық оқу кестесін құрдым', '#focus-timer')
+    ] %}
+    <ul class="planner-steps">
+      {% for key, title, link in steps %}
+      <li>
+        <label><input type="checkbox" value="{{ key }}" data-plan-step disabled><span>{{ title }}</span></label>
+        <a class="portal-button portal-button-soft" href="{{ link }}" aria-label="{{ title }} · Құралды ашу">Ашу</a>
+      </li>
+      {% endfor %}
+    </ul>
+    <p id="planner-storage-status" class="planner-storage" role="status" hidden>Прогресті осы браузерде сақтау мүмкін болмады.</p>
+  </section>
+
+  <section class="portal-panel timer-panel" id="focus-timer" aria-labelledby="focus-title">
+    <div class="portal-panel-heading">
+      <span class="portal-icon tone-violet" aria-hidden="true">◷</span>
+      <div><h2 id="focus-title">Оқу таймері</h2><p>Бір тапсырма таңда, кейін демал.</p></div>
+    </div>
+    <div class="timer-modes" role="group" aria-label="Таймер режимі">
+      <button type="button" data-timer-minutes="25" aria-pressed="true" disabled>Оқу · 25 мин</button>
+      <button type="button" data-timer-minutes="5" aria-pressed="false" disabled>Үзіліс · 5 мин</button>
+    </div>
+    <div id="timer-display" class="timer-display" role="timer" aria-live="off">25:00</div>
+    <div class="portal-actions timer-actions">
+      <button type="button" class="portal-button portal-button-primary" id="timer-start" disabled>Бастау</button>
+      <button type="button" class="portal-button portal-button-soft" id="timer-reset" disabled>Басынан</button>
+    </div>
+    <p id="timer-status" class="timer-status" role="status"></p>
+  </section>
+
+  {% include '_admission_tasks.html' %}
+  <section class="portal-panel planner-universities" id="saved-universities" aria-labelledby="saved-title">
+    <div class="portal-panel-heading">
+      <span class="portal-icon tone-cyan" aria-hidden="true">★</span>
+      <div><h2 id="saved-title">Таңдаулы университеттер</h2><p>Салыстыру үшін тізімнен 2–3 университетті белгіле.</p></div>
+      <a class="portal-button portal-button-soft" href="{{ url_for('main.universities_index') }}">Каталог</a>
+    </div>
+    <p id="saved-empty" hidden>Әзірге тізім бос. Каталогта ұнаған университеттің «Сақтау» батырмасын бас.</p>
+    <p id="saved-status" role="status" class="planner-storage" hidden></p>
+    <form id="saved-comparison" action="{{ url_for('main.university_compare') }}" method="get" hidden>
+      <div class="saved-grid">
+        {% for school in universities %}
+        <div class="saved-card" data-saved-school="{{ school.slug }}" hidden>
+          <label><input type="checkbox" name="university" value="{{ school.slug }}"><strong>{{ school.name }}</strong></label>
+          <p>{{ school.city }}</p>
+          <a href="{{ url_for('main.university_detail', slug=school.slug) }}">Университетті ашу</a>
+          <button class="link saved-remove" type="button" data-bookmark="{{ school.slug }}" data-remove-bookmark hidden aria-label="{{ school.name }} · Тізімнен өшіру">Өшіру</button>
+        </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="portal-button portal-button-primary" id="saved-submit" disabled>Салыстыру</button>
+    </form>
+    <noscript><a class="portal-button portal-button-primary" href="{{ url_for('main.university_compare') }}">ЖОО салыстыру</a></noscript>
+  </section>
+</div>
+{% include '_admission_data.html' %}
+{% endblock %}

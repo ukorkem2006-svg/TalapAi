@@ -1,0 +1,7 @@
+TALAP AI v4.0 — Test report
+Python 3.13; Flask via bundled vendor.
+pytest: 155 passed, 10 subtests passed.
+JS: node --check experience.js, guide.js, chat.js.
+Browser visual QA: Chrome static reproduction of server-rendered HTML/CSS/JS; API tested separately over HTTP; homepage chat responds to greeting and grant queries.
+UI regression: 16 consecutive additional requests (34 messages) — composer still visible.
+Live Meta/Brave credentials and Windows 3.15.2 were not used in this test environment.

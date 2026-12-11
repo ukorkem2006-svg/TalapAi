@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Түсу нұсқаулықтары — TALAP AI{% endblock %}
+{% block content %}
+<section class="guides-hero reveal"><div><span class="guide-eyebrow">TALAP EDUCATION / БІЛІМ КАРТАСЫ</span><h1>Болашағыңызға <em>бір қадам жақын.</em></h1><p>Құжаттар, грант, ҰБТ мен университетке түсу: нақты қадамдар, пайдалы сілтемелер және бейненұсқаулықтар.</p></div><img src="{{ url_for('static', filename='mentor-avatar.png') }}" alt="TALAP AI білім көмекшісі" width="210" height="210"></section>
+<div class="guide-catalog-head"><h2>Нені білгіңіз келеді?</h2><span>{{ guides|length + 1 }} толық нұсқаулық</span></div>
+<section class="guide-grid" aria-label="Білім нұсқаулықтары">
+<a class="guide-tile tone-cyan reveal" href="{{ url_for('international.guide') }}"><div class="guide-tile-top"><span class="guide-emoji" aria-hidden="true">🌍</span></div><span class="guide-tag">Қазақша · Русский</span><h2>Шетелде оқу</h2><p>Қазақстаннан шетелге түсу жолдары, құжаттар, стипендиялар және ресми қабылдау порталдары.</p><span class="guide-tile-foot">Толық нұсқаулық <b aria-hidden="true">↗</b></span></a>
+{% for g in guides %}<a class="guide-tile tone-{{ g.accent }} reveal" href="{{ url_for('main.guide_detail', slug=g.slug) }}"><div class="guide-tile-top"><span class="guide-emoji">{{ g.icon }}</span><span class="guide-time">◷ {{ g.minutes }}</span></div><span class="guide-tag">{{ g.tag }}</span><h2>{{ g.title }}</h2><p>{{ g.lead }}</p><span class="guide-tile-foot">Толық нұсқаулық <b>↗</b></span></a>{% endfor %}
+</section>
+{% endblock %}

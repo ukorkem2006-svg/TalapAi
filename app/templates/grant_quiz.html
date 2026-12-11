@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Грантқа дайындық тесті — TALAP AI{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='grant-quiz.js') }}" defer></script>{% endblock %}
+{% block content %}
+<div class="grant-quiz">
+  <a class="grant-back" href="{{ url_for('main.admission') }}">← Қабылдау бөлімі</a>
+  <header class="grant-hero">
+    <div>
+      <h1>Грантқа дайындық тесті</h1>
+      <p>Бейіндік пәндерден бастап оқуға қабылдануға дейінгі қадамдарды {{ questions|length }} сұрақпен тексер.</p>
+    </div>
+    <span class="grant-emblem">{{ icon('award', 62) }}</span>
+  </header>
+
+  {% if score is none %}
+  <form method="post" action="{{ url_for('main.grant_readiness') }}#grant-result" id="grant-quiz-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grant-progress" data-grant-progress hidden>
+      <label for="grant-progress">Жауап берілген сұрақтар</label>
+      <output id="grant-count">{{ choices|length }} / {{ questions|length }}</output>
+      <progress id="grant-progress" max="{{ questions|length }}" value="{{ choices|length }}"></progress>
+    </div>
+    {% if incomplete %}<p class="grant-error" id="grant-result" role="alert">Барлық сұраққа бір жауаптан таңда. Дайын жауаптарың сақталды.</p>{% endif %}
+    {% for question in questions %}
+      {% set number = loop.index %}
+      <fieldset class="grant-card">
+        <legend><span class="grant-number">{{ number }}</span> {{ question.prompt }}</legend>
+        {% for answer in question.options %}
+        <label class="grant-option">
+          <input type="radio" name="question-{{ number }}" value="{{ loop.index0 }}" required{% if choices.get(number) == loop.index0 %} checked{% endif %}>
+          <span>{{ answer }}</span>
+        </label>
+        {% endfor %}
+      </fieldset>
+    {% endfor %}
+    <button class="portal-button portal-button-primary grant-submit" type="submit">{{ icon('clipboard-check') }} Нәтижені тексеру</button>
+  </form>
+  {% else %}
+  <section class="grant-result" id="grant-result" tabindex="-1" aria-labelledby="grant-result-title">
+    <span class="grant-emblem">{{ icon('list-checks', 40) }}</span>
+    <div>
+      <h2 id="grant-result-title">Нәтиже: {{ score }} / {{ questions|length }}</h2>
+      <p>{% if score == questions|length %}Дайындық қадамдарын жақсы білесің. Енді оларды өз жоспарыңа қос.{% else %}Төмендегі түсіндірмелерден қай қадамды қайталау керегін көр.{% endif %}</p>
+    </div>
+  </section>
+  <div class="grant-review">
+    {% for question in questions %}
+      {% set selected = choices[loop.index] %}
+      {% set correct = selected == question.correct %}
+      <article class="grant-card" data-quiz-correct="{{ 'true' if correct else 'false' }}">
+        <span class="grant-answer-status">{{ 'Дұрыс' if correct else 'Қайталап көр' }}</span>
+        <h3>{{ loop.index }}. {{ question.prompt }}</h3>
+        <p><b>Жауабың:</b> {{ question.options[selected] }}</p>
+        {% if not correct %}<p><b>Дұрыс жауап:</b> {{ question.options[question.correct] }}</p>{% endif %}
+        <p>{{ question.explanation }}</p>
+        <a href="{{ url_for('main.guide_detail', slug=question.guide) }}">Нұсқаулықты оқу {{ icon('arrow-right', 16) }}</a>
+      </article>
+    {% endfor %}
+  </div>
+  <div class="portal-actions grant-result-actions">
+    <a class="portal-button portal-button-primary" href="{{ url_for('main.grant_readiness') }}">Қайта тапсыру</a>
+    <a class="portal-button portal-button-soft" href="{{ url_for('main.planner') }}">{{ icon('list-checks') }} Жоспарымды ашу</a>
+  </div>
+  {% endif %}
+  <aside class="grant-sources" aria-labelledby="grant-sources-title">
+    <h2 id="grant-sources-title">{{ icon('info') }} Ресми дереккөздер</h2>
+    <p>Тест өтінішке дайындықты тексереді. Нақты талаптар мен мерзімдерді өз қабылдау жылыңа қарай анықта.</p>
+    <ul>{% for title, link, _ in sources %}<li><a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ title }}</a></li>{% endfor %}</ul>
+  </aside>
+</div>
+{% endblock %}

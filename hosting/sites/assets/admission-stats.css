@@ -1,0 +1,116 @@
+.admission-stats {
+  --admission-stats-accent: #5235a2;
+  --admission-stats-border: #e6e1ef;
+  --admission-stats-panel: #f8f6fd;
+  --admission-stats-muted: #56516e;
+  margin-top: 24px;
+}
+
+html[data-theme='dark'] .admission-stats {
+  --admission-stats-accent: #d3bcff;
+  --admission-stats-border: #665480;
+  --admission-stats-panel: #302644;
+  --admission-stats-muted: #e0d2f3;
+}
+
+.admission-stats-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 15px clamp(12px, 3vw, 22px);
+  border-radius: inherit;
+  cursor: pointer;
+  list-style: none;
+}
+
+.admission-stats-summary::-webkit-details-marker { display: none; }
+.admission-stats-summary:hover { background: var(--admission-stats-panel); }
+.admission-stats-summary:focus-visible { outline: 3px solid #77abff; outline-offset: 3px; }
+.admission-stats-summary strong { font-size: clamp(1rem, 2.5vw, 1.2rem); line-height: 1.3; }
+.admission-stats-summary small { display: block; color: var(--admission-stats-muted); }
+.admission-stats-summary .path-icon { inline-size: 40px; block-size: 40px; }
+
+.admission-stats-chevron {
+  inline-size: 9px;
+  block-size: 9px;
+  margin-inline: 5px;
+  border-inline-end: 2px solid;
+  border-block-end: 2px solid;
+  color: var(--admission-stats-accent);
+  transform: rotate(45deg);
+}
+
+.admission-stats[open] .admission-stats-chevron { transform: rotate(225deg); }
+.admission-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 clamp(12px, 3vw, 20px) clamp(12px, 3vw, 20px);
+}
+
+.admission-stats-panel {
+  min-width: 0;
+  padding: clamp(12px, 3vw, 18px);
+  border: 1px solid var(--admission-stats-border);
+  border-radius: 14px;
+  background: var(--admission-stats-panel);
+  font-size: .875rem;
+}
+
+.admission-stats-panel h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.admission-stats-panel h3 { margin: 16px 0 6px; font-size: 1rem; }
+.admission-stats-panel p { margin: 0 0 8px; line-height: 1.5; }
+.admission-stats-panel .admission-stats-note { color: var(--admission-stats-muted); font-size: .8125rem; }
+.admission-stats-panel .admission-stats-source { margin-bottom: 0; font-size: .8125rem; }
+.admission-stats-panel a { color: var(--admission-stats-accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.admission-stats-bars {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 14px 0;
+  list-style: none;
+}
+
+.admission-stats-bars li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(5px, 2vw, 12px);
+  font-variant-numeric: tabular-nums;
+}
+
+.admission-stats-bar meter { display: block; width: 100%; height: 13px; }
+.admission-stats-bar meter::-webkit-meter-bar { background: var(--admission-stats-border); border: 0; }
+.admission-stats-bar meter::-webkit-meter-optimum-value { background: var(--admission-stats-accent); }
+.admission-stats-bar meter::-moz-meter-bar { background: var(--admission-stats-accent); }
+
+.admission-stats-table { width: 100%; margin: 8px 0 12px; border-collapse: collapse; }
+.admission-stats-table :is(th, td) {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--admission-stats-border);
+  text-align: start;
+}
+.admission-stats-table th[scope='row'] { font-weight: 600; }
+
+.admission-stats-pairs { margin: 8px 0 10px; }
+.admission-stats-pairs > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 3px;
+  border-bottom: 1px solid var(--admission-stats-border);
+}
+.admission-stats-pairs dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 750; }
+
+@media (max-width: 730px) {
+  .admission-stats-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 360px) {
+  .admission-stats-summary { gap: 8px; }
+  .admission-stats-summary .path-icon { inline-size: 32px; block-size: 32px; }
+  .admission-stats-table { font-size: .8125rem; }
+}

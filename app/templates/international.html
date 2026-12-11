@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% set is_ru = language == 'ru' %}
+{% set title = 'Учёба за рубежом' if is_ru else 'Шетелде оқу' %}
+
+{% block title %}{{ title }} — TALAP AI{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='international.css') }}">
+  <link rel="alternate" hreflang="kk" href="{{ url_for('international.guide') }}">
+  <link rel="alternate" hreflang="ru" href="{{ url_for('international.guide', lang='ru') }}">
+{% endblock %}
+
+{% block content %}
+<article class="international-guide" lang="{{ language }}">
+  <header class="international-hero">
+    <div class="international-hero-bar">
+      <a href="{{ url_for('main.guides_index') }}">← {{ 'Все руководства' if is_ru else 'Барлық нұсқаулық' }}</a>
+      <nav class="international-languages" aria-label="{{ 'Язык руководства' if is_ru else 'Нұсқаулық тілі' }}">
+        <a lang="kk" hreflang="kk" href="{{ url_for('international.guide') }}"{% if not is_ru %} aria-current="page"{% endif %}>Қазақша</a>
+        <a lang="ru" hreflang="ru" href="{{ url_for('international.guide', lang='ru') }}"{% if is_ru %} aria-current="page"{% endif %}>Русский</a>
+      </nav>
+    </div>
+    <h1>{{ title }}</h1>
+    <p>{{ 'Для абитуриентов из Казахстана. Проверьте, подходит ли ваш аттестат, где подать заявку и как найти финансирование.' if is_ru else 'Қазақстаннан шетелге түскісі келетін талапкерлерге. Аттестатыңыздың жарамдылығын, өтінім беру жолын және қаржыландыру мүмкіндігін тексеріңіз.' }}</p>
+    <nav class="international-jump" aria-label="{{ 'На этой странице' if is_ru else 'Осы бетте' }}">
+      <a href="#prepare">{{ 'Подготовка' if is_ru else 'Дайындық' }}</a>
+      <a href="#admission-options">{{ 'Университеты и порталы' if is_ru else 'Университеттер мен порталдар' }}</a>
+      <a href="#funding">{{ 'Стипендии' if is_ru else 'Стипендиялар' }}</a>
+    </nav>
+  </header>
+
+  <section id="prepare" class="international-checklist" aria-labelledby="international-prepare-title">
+    <h2 id="international-prepare-title">{{ 'Что проверить перед подачей' if is_ru else 'Өтінім берерде нені тексеру керек?' }}</h2>
+    {% if is_ru %}
+      <ol>
+        <li><strong>Выберите конкретную программу.</strong> Проверьте название вашей квалификации, профильные предметы и язык, на котором ведётся обучение. Для аттестата уточните, возможен ли прямой приём или нужна подготовительная программа.</li>
+        <li><strong>Соберите пакет документов.</strong> Сверьте написание имени с паспортом. Уточните, понадобятся ли оценки, справка об окончании школы, переводы, рекомендации, эссе или результаты тестов.</li>
+        <li><strong>Отметьте отдельные сроки.</strong> Ведите календарь по каждой программе и внесите в него сроки подачи заявки, передачи оценок и тестов, ответа на приглашение и отдельной стипендиальной заявки.</li>
+        <li><strong>Посчитайте расходы.</strong> Проверьте оплату первого года, общежитие и питание, поездку, страховку и визовые расходы. Узнайте, какие пункты покроет стипендия и что нужно оплатить до заезда.</li>
+      </ol>
+    {% else %}
+      <ol>
+        <li><strong>Нақты бағдарламаны таңдаңыз.</strong> Құжатыңыздың атауын, бейіндік пәндерді және оқыту тілін тексеріңіз. Аттестатпен тікелей түсуге бола ма, әлде даярлық бағдарламасы керек пе, анықтаңыз.</li>
+        <li><strong>Құжаттарыңызды жинаңыз.</strong> Аты-жөніңіздің төлқұжаттағы нұсқасымен сәйкестігін тексеріңіз. Бағалар тізімі, мектеп бітіру туралы анықтама, аударма, ұсыным хат, эссе немесе тест нәтижесі қажет пе, нақтылаңыз.</li>
+        <li><strong>Мерзімдерді күнтізбеге енгізіңіз.</strong> Әр бағдарлама үшін өтінім, бағалар мен тест нәтижелерін жіберу, шақыруға жауап беру және стипендияға бөлек өтініш беру күндерін белгілеңіз.</li>
+        <li><strong>Шығынды есептеңіз.</strong> Бірінші жылғы оқу ақысын, жатақхана мен тамақты, жол, сақтандыру және виза шығындарын ескеріңіз. Стипендия нені өтейтінін және көшіп бармай тұрып не төлеу керегін біліңіз.</li>
+      </ol>
+    {% endif %}
+    <aside class="international-example">
+      <h3>{{ 'Пример письма в приёмную комиссию' if is_ru else 'Қабылдау бөліміне жазылатын хат үлгісі' }}</h3>
+      <p lang="en">I am completing 11 years of secondary education in Kazakhstan. I expect to receive the Certificate of General Secondary Education in June. Is this qualification accepted for direct entry to your undergraduate Computer Science programme? If not, which preparatory qualifications do you accept?</p>
+    </aside>
+    <p class="international-doc-source">
+      <a href="https://beta.egov.kz/services/3068?lang={{ language }}">{{ 'eGov · Апостилирование документов об образовании' if is_ru else 'eGov · Білім туралы құжаттарды апостильдеу' }}</a>
+    </p>
+  </section>
+
+  <section id="admission-options" aria-labelledby="international-options-title">
+    <h2 id="international-options-title">{{ 'Университеты и порталы подачи' if is_ru else 'Университеттер мен өтінім порталдары' }}</h2>
+    <ul class="international-destinations">
+      {% for entry in destinations %}
+        <li class="international-card">
+          <p class="international-place">{{ entry.place[language] }}</p>
+          <h3 lang="en">{{ entry.title }}</h3>
+          <p>{{ entry.note[language] }}</p>
+          <ul class="international-sources">
+            {% for label, link in entry.sources %}
+              <li><a href="{{ link }}" lang="en">{{ label }} <span aria-hidden="true">↗</span></a></li>
+            {% endfor %}
+          </ul>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section id="funding" aria-labelledby="international-funding-title">
+    <h2 id="international-funding-title">{{ 'Где искать финансирование' if is_ru else 'Қаржыландыруды қайдан іздеуге болады?' }}</h2>
+    <p>{{ 'У стипендии может быть отдельная заявка. Уточните, покрывает ли она только обучение или также проживание и дорогу, и проверьте условия продления.' if is_ru else 'Стипендияға бөлек өтініш қажет болуы мүмкін. Оның тек оқу ақысын немесе баспана мен жол ақысын да өтейтінін және ұзарту шарттарын тексеріңіз.' }}</p>
+    <ul class="international-funding">
+      {% for entry in funding %}
+        <li class="international-card">
+          <h3>{{ entry.title }}</h3>
+          <p>{{ entry.note[language] }}</p>
+          <a href="{{ entry.source[1] }}">{{ entry.source[0] }} <span aria-hidden="true">↗</span></a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+</article>
+{% endblock %}

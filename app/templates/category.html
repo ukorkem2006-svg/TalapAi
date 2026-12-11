@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_category_label.html" import category_label %}
+{% block title %}{{ category.name }}{% endblock %}
+{% block content %}
+<section class="portal-page-hero knowledge-hero">
+  <div><h1>{{ category_label(category) }}</h1><p>{{ items|length }} сұрақ</p><a class="portal-button portal-button-glass" href="{{ url_for('main.categories') }}">Барлық санаттар</a></div>
+</section>
+<nav class="knowledge-nav" aria-label="Санаттар">
+  {% for c in categories %}
+    <a class="portal-button portal-button-soft" {% if c.id == category.id %}aria-current="page"{% endif %} href="{{ url_for('main.category', category_id=c.id) }}">{{ category_label(c) }}</a>
+  {% endfor %}
+</nav>
+{% for it in items %}
+  <details class="card knowledge-question">
+    <summary>{{ it.question }} <span aria-hidden="true">+</span></summary>
+    <div><p>{{ it.answer }}</p><a class="portal-button portal-button-primary" href="{{ url_for('main.faq_detail', faq_id=it.id) }}">Жауапты бөлек ашу</a></div>
+  </details>
+{% else %}
+  <p class="muted">Бұл санатта жазбалар жоқ.</p>
+{% endfor %}
+{% endblock %}

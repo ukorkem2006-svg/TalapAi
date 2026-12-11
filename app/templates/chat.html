@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}TALAP AI — Чатбот көмекші{% endblock %}
+{% block head %}<script src="{{ url_for('static', filename='chat.js') }}" defer></script>{% endblock %}
+{% block content %}
+<section class="chat-page-intro"><div><p class="section-eyebrow" data-ui="chatHeader">AI КӨМЕКШІ / ЧАТ</p><h1><span data-ui="headingLead">Талапкерлерге арналған</span> <span class="gradient-ink" data-ui="headingBot">чатбот</span></h1><p class="muted" data-ui="intro">TALAP AI — үміткерлерге арналған цифрлық кеңесші. Сұрағыңызды жазыңыз — бірге шешім табамыз.</p></div><div class="intro-tip"><span class="pulse-dot"></span> <span data-ui="assistantReady">Көмекші дайын</span></div></section>
+<section class="chat-shell" id="talap-chat" data-upgraded-from="v3.1" data-api="{{ url_for('main.api_chat') }}" data-feedback-url="{{ url_for('main.api_feedback') }}">
+  <aside class="chat-sidebar">
+    <div class="side-brand"><span class="side-planet">✦</span><span><b>TALAP AI</b><small>Болашаққа жол көрсетеміз</small></span></div>
+    <button class="new-chat" type="button" id="new-chat">＋ Жаңа әңгіме <span>↗</span></button>
+    <div class="side-section-label">НЕ ТУРАЛЫ СҰРАЙМЫЗ? <span class="topic-hint">Бір басумен сұра</span></div>
+    <div class="topic-links"><button type="button" data-question="Қорқыт Ата университеті туралы айтып бер"><span class="topic-item-icon">🎓</span><span class="topic-item-copy"><b>Қорқыт Ата университеті</b><small>Институттар, бағдарламалар, студенттік өмір</small></span><span class="topic-chevron">↗</span></button><button type="button" data-question="Маған IT мамандығын таңдауға кеңес бер"><span class="topic-item-icon">💻</span><span class="topic-item-copy"><b>IT және мансап</b><small>Бағыттарды салыстырайық</small></span><span class="topic-chevron">↗</span></button><button type="button" data-question="Ағылшын тілін қалай тез үйренемін?"><span class="topic-item-icon">🌍</span><span class="topic-item-copy"><b>Тіл үйрену</b><small>Күнделікті оқу жоспары</small></span><span class="topic-chevron">↗</span></button><button type="button" data-question="Расскажи анекдот"><span class="topic-item-icon">😄</span><span class="topic-item-copy"><b>Көңіл көтеру</b><small>Әзіл мен қызық сұрақтар</small></span><span class="topic-chevron">↗</span></button><button type="button" data-question="Қандай құжаттар керек?"><span class="topic-item-icon">▤</span><span class="topic-item-copy"><b>Қандай құжаттар керек?</b><small>Құжаттарды қайдан аламын?</small></span><span class="topic-chevron">↗</span></button><button type="button" data-question="Грантқа қалай түсемін?"><span class="topic-item-icon">✧</span><span class="topic-item-copy"><b>Грантқа қалай түсемін?</b><small>Конкурс және eGov өтініші</small></span><span class="topic-chevron">↗</span></button><button type="button" data-question="ҰБТ-ға қалай тіркелемін?"><span class="topic-item-icon">◈</span><span class="topic-item-copy"><b>ҰБТ-ға қалай тіркелемін?</b><small>ҰТО тіркелу нұсқаулығы</small></span><span class="topic-chevron">↗</span></button><button type="button" data-question="ЖОО-ға өтініш қалай беремін?"><span class="topic-item-icon">↗</span><span class="topic-item-copy"><b>ЖОО-ға өтініш қалай беремін?</b><small>Онлайн қабылдау қадамдары</small></span><span class="topic-chevron">↗</span></button><button type="button" data-question="Жатақхана қалай аламын?"><span class="topic-item-icon">⌂</span><span class="topic-item-copy"><b>Жатақхана қалай аламын?</b><small>Орын және өтініш шарттары</small></span><span class="topic-chevron">↗</span></button><button type="button" data-question="Мамандықты қалай таңдаймын?"><span class="topic-item-icon">◎</span><span class="topic-item-copy"><b>Мамандықты қалай таңдаймын?</b><small>Бағыттарды салыстыру</small></span><span class="topic-chevron">↗</span></button></div>
+    <a class="side-guide-link" href="{{ url_for('main.guides_index') }}">▤ <span>Нұсқаулықтарды ашу</span> ↗</a><div class="side-spacer"></div>
+    <div class="side-info"><span>ⓘ</span><p>Жауаптар анықтамалық сипатта. Нақты мерзімдер мен бағаларды ресми ақпараттан тексеріңіз.</p></div>
+    <div class="side-bottom"><span>✦</span><span>Ақылды навигация, нақты дереккөз</span></div>
+  </aside>
+  <div class="chat-main">
+    <div class="chat-head"><div class="assistant-avatar"><img src="{{ url_for('static', filename='mentor-avatar.png') }}" alt="" width="38" height="38"></div><div class="chat-head-text"><h2>TALAP AI</h2><p><span class="online-dot"></span> {% if muse_model %}Meta AI кілті анықталды · Ақылды режим{% else %}FAQ + Wikipedia · Meta AI қосылмаған{% endif %}</p></div><div class="chat-head-tools"><button id="export-chat" type="button" title="Чатты мәтіндік файл ретінде сақтау" aria-label="Чатты сақтау" data-ui-label="saveChat">{{ icon('download', 17) }} <span data-ui="saveChat">Сақтау</span></button><button id="clear-chat" type="button" title="Тарихты тазалау" aria-label="Тазалау" data-ui-label="clearChat">{{ icon('trash-2', 17) }} <span data-ui="clearChat">Тазалау</span></button></div></div>
+    <div class="chat-resources">
+      <a href="{{ url_for('main.grant_readiness') }}">{{ icon('award', 17) }} Грантқа дайындық тесті {{ icon('arrow-right', 14) }}</a>
+      <a href="{{ url_for('main.guides_index') }}">{{ icon('book-open', 17) }} Қабылдау нұсқаулықтары</a>
+    </div>
+    <div class="chat-window" id="chat-window" role="log" aria-live="polite" aria-relevant="additions">
+      <div class="chat-day-label">Бүгін</div>
+      <div class="chat-welcome" id="chat-welcome"><div class="welcome-orb"><img src="{{ url_for('static', filename='mentor-avatar.png') }}" alt="" width="105" height="105"></div><p class="welcome-eyebrow">ҚАЙЫРЛЫ КҮН!</p><h2>Сәлем! Мен <span>TALAP AI</span></h2><p>Университет, мамандық, ғылым, IT, тіл үйрену, күнделікті сұрақтар және тіпті әзілдер — бәрін сұра!</p><div class="welcome-cards"><button type="button" data-question="Қабылдау үшін қандай құжаттар қажет?"><span>▤</span> Қажетті құжаттардың тізімі <b>↗</b></button><button type="button" data-question="Грантқа қалай түсуге болады?"><span>✧</span> Грантқа қалай түсемін? <b>↗</b></button><button type="button" data-question="Жатақханаға қалай орналасамын?"><span>⌂</span> Жатақхана туралы <b>↗</b></button><button type="button" data-question="Мамандықтар туралы ақпарат"><span>◎</span> Мамандықтар <b>↗</b></button></div></div>
+      <div id="chat-messages" class="chat-messages" data-initial-question="{{ q }}"
+           data-initial-answer="{{ ai_answer or (result.results[0].answer if result and result.answered else '') }}">
+        {# Server fallback for no-JS and direct links; JavaScript hydrates old messages below. #}
+        {% for t in turns %}<div class="bubble user">{{ t.q }}</div>{% if t.best %}<div class="bubble bot answer-bubble"><h2>{{ t.best.question }}</h2><p>{{ t.best.answer }}</p></div>{% endif %}{% endfor %}
+        {% if q %}<div class="bubble user">{{ q }}</div>{% endif %}
+        {% if error %}<div class="bubble bot error-bubble">{{ error }}</div>{% elif ai_answer %}<div class="bubble bot answer-bubble"><p class="ai-answer">{{ ai_answer }}</p></div>{% elif result %}{% if result.answered %}{% set item = result.results[0] %}<div class="bubble bot answer-bubble"><h2>{{ item.question }}</h2><p>{{ item.answer }}</p></div>{% else %}<div class="bubble bot error-bubble">Бұл сұраққа дайын жауап табылмады.</div>{% endif %}{% endif %}
+      </div>
+      <div class="chat-typing" id="chat-typing" hidden><span class="assistant-avatar"><img src="{{ url_for('static', filename='mentor-avatar.png') }}" alt="" width="32" height="32"></span><span class="typing-dots"><i></i><i></i><i></i></span><span data-ui="loading">Жауап ізделуде...</span></div>
+    </div>
+    <div class="composer-area" id="chat-composer">
+      <div class="mobile-prompts" aria-label="Жылдам тақырыптар">
+        <span class="mobile-prompts-label">Танымал тақырыптар</span>
+        <div class="mobile-prompts-scroll"><button type="button" data-question="Қорқыт Ата университеті туралы айт">🎓 Қорқыт</button><button type="button" data-question="Расскажи анекдот">😄 Әзіл</button><button type="button" data-question="Как научиться программировать?">💻 IT</button>
+          <button type="button" data-question="Қабылдау үшін қандай құжаттар қажет?">📋 Құжаттар</button>
+          <button type="button" data-question="Грантқа қалай түсуге болады?">✧ Грант</button>
+          <button type="button" data-question="ҰБТ нәтижесі қалай есептеледі?">◈ ҰБТ</button>
+          <button type="button" data-question="Қандай мамандықтар бар?">🎓 Мамандықтар</button>
+          <button type="button" data-question="Жатақханаға қалай орналасамын?">⌂ Жатақхана</button>
+          <button type="button" data-question="Оқу ақысы туралы ақпаратты қайдан білуге болады?">₸ Оқу ақысы</button><button type="button" data-question="Грант нәтижесі қайда жарияланады?">★ Грант нәтижесі</button>
+        </div>
+      </div>
+      <div class="chat-mode" aria-label="Ақпарат көзін таңдау"><span class="mode-caption" data-ui="answerSource">Жауап көзі:</span><label><input type="radio" name="chat-mode" value="auto" checked><span data-ui="autoMode">✦ Ақылды іздеу</span></label><label><input type="radio" name="chat-mode" value="local"><span data-ui="knowledge">▣ Білім базасы</span></label><label><input type="radio" name="chat-mode" value="web"><span data-ui="webMode">◎ Интернет</span></label>{% if muse_model %}<label><input type="radio" name="chat-mode" value="ai"><span>✧ Meta AI</span></label>{% endif %}</div>
+      <form id="chat-compose" class="chat-compose" method="get" action="{{ url_for('main.chat') }}"><label class="sr-only" for="chat-question">Сұрақ</label><textarea id="chat-question" name="q" maxlength="300" rows="1" data-ui-placeholder="message" placeholder="Сұрағыңызды осында жазыңыз..." autocomplete="off" required></textarea><button class="send-button" type="submit" title="Жіберу" aria-label="Жіберу" data-ui-label="send">{{ icon('send') }}</button></form>
+      <form class="chat-legacy-clear" method="post" action="{{ url_for('main.chat_clear') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="link">Тарихты тазалау</button></form>
+      <p class="composer-note"><span data-ui="enterHint">Enter — жіберу · Shift + Enter — жаңа жол</span> <span>Түсінікті жауап · тексерілген дереккөздер</span></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+<section class="path-card admission-checklist" id="admission-tasks" aria-labelledby="admission-tasks-title">
+  <div class="admission-panel-head">
+    <span class="path-icon path-mint" aria-hidden="true">✓</span>
+    <div><h2 id="admission-tasks-title">Қабылдау жоспары</h2><p>Сақтаған қадамдарың осы браузерде қалады.</p></div>
+  </div>
+  <div class="admission-task-content" hidden>
+    {% if request.endpoint == 'main.planner' %}
+      <div class="plan-calendar" data-plan-calendar>
+        <h3>Қабылдау күнтізбесі</h3>
+        <p data-calendar-status aria-live="polite">Төмендегі қадамдарға өз мерзіміңді белгіле.</p>
+      </div>
+    {% endif %}
+    <div class="admission-task-progress">
+      <span>Орындалғаны</span>
+      <output data-admission-count aria-live="polite"></output>
+      <progress data-admission-progress max="1" value="0" aria-label="Қабылдау жоспарының прогресі"></progress>
+    </div>
+    <ul data-admission-list class="admission-task-list"></ul>
+  </div>
+  <p class="path-quiet" data-admission-empty>Әзірге қадам жоқ. Қабылдау тақырыбын таңдап, келесі әрекетті жоспарыңа қос.</p>
+  <p class="path-quiet" data-admission-storage role="status" hidden>Жоспарды осы браузерде сақтау мүмкін болмады.</p>
+  {% if request.endpoint == 'main.planner' %}
+    <a class="path-button path-button-soft" href="{{ url_for('main.admission') }}">Қадам қосу</a>
+  {% endif %}
+</section>

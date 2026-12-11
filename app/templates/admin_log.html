@@ -1,0 +1,52 @@
+{% extends "admin_base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_admin_ui.html" import empty, date_label %}
+{% block title %}Сұрау журналы · TALAP AI{% endblock %}
+{% block admin_content %}
+<header class="admin-page-head">
+  <div><h1>Сұрау журналы</h1><p>Сұраулар тарихын қарап, жауапсыз қалған сұрақтарға FAQ қосыңыз.</p></div>
+  <a class="admin-button admin-button-secondary" href="{{ url_for('main.admin_log_csv', **{'from': date_from, 'to': date_to, 'unanswered': '1' if only_unanswered else ''}) }}">{{ icon('download', 16) }} CSV жүктеу</a>
+</header>
+<dl class="admin-summary">
+  <div><dt>Барлық сұрау</dt><dd>{{ stats.total }}</dd></div>
+  <div><dt>Жауабы бар</dt><dd>{{ stats.answered }}</dd></div>
+  <div><dt>Жауапсыз</dt><dd>{{ stats.unanswered }}</dd></div>
+</dl>
+<section class="admin-panel">
+  <form method="get" class="admin-filter">
+    <label>Басталу күні <input type="date" name="from" value="{{ date_from }}"></label>
+    <label>Аяқталу күні <input type="date" name="to" value="{{ date_to }}"></label>
+    <label class="admin-check"><input type="checkbox" name="unanswered" value="1" {{ 'checked' if only_unanswered }}> Тек жауапсыздар</label>
+    <button type="submit" class="admin-button">Сүзу</button>
+    {% if date_from or date_to or only_unanswered %}<a class="admin-text-link" href="{{ url_for('main.admin_log') }}">Тазарту</a>{% endif %}
+  </form>
+  {% if error %}
+    <p class="alert error" role="alert">{{ error }}</p>
+  {% elif entries %}
+    <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Сұраулар тізімі">
+      <table class="admin-table">
+        <thead><tr><th scope="col">Уақыты</th><th scope="col">Сұрау</th><th scope="col">Жауап</th><th scope="col">Ұпай</th></tr></thead>
+        <tbody>
+        {% for entry in entries %}
+          <tr>
+            <td>{{ date_label(entry.created_at) }}</td><td class="admin-table-text">{{ entry.query_text }}</td>
+            <td>
+              {% if entry.answered %}
+                {% if entry.matched_question %}{{ entry.matched_question }}{% else %}<span class="admin-chip admin-chip-mint">Жауап берілді</span>{% endif %}
+              {% else %}
+                <span class="admin-chip admin-chip-amber">Табылмады</span>
+                <a class="admin-table-link" href="{{ url_for('main.admin_faq_new', question=entry.query_text) }}">FAQ қосу</a>
+              {% endif %}
+            </td>
+            <td>{{ "%.2f"|format(entry.score) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="admin-table-note">Көрсетілгені — {{ entries|length }} жазба.</p>
+  {% else %}
+    {{ empty('Жазба жоқ', 'Басқа мерзімді таңдаңыз немесе сүзгіні тазалаңыз.' if date_from or date_to or only_unanswered else 'Іздеу мен чат сұраулары осы журналға жазылады.', 'list-checks') }}
+  {% endif %}
+</section>
+{% endblock %}

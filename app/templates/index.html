@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% block title %}Білім базасындағы Chatbot — TALAP AI{% endblock %}
+{% block head %}
+<script src="{{ url_for('static', filename='experience.js') }}" defer></script>
+<script type="module" src="{{ url_for('static', filename='next-step.js') }}"></script>
+{% endblock %}
+{% block content %}
+<section class="hero portal-hero">
+  <div class="hero-glow hero-glow-a" aria-hidden="true"></div>
+  <div class="hero-glow hero-glow-b" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div class="live-chat-stage" id="home-chat" data-api="{{ url_for('main.api_chat') }}" aria-label="TALAP AI тікелей чат">
+      <span class="stage-spark spark-a" aria-hidden="true">✳</span><span class="stage-spark spark-b" aria-hidden="true">✧</span>
+      <div class="home-chat-frame">
+        <div class="home-chat-top"><span class="home-avatar"><img src="{{ url_for('static', filename='mentor-avatar.png') }}" alt="" width="44" height="44"></span><span class="home-chat-name"><b>TALAP AI</b><small data-ui="chatSubtitle">Қабылдау және білім базасы</small></span><button class="expand-chat" type="button" id="expand-home-chat" title="Чатты толық экранға кеңейту" aria-label="Чатты толық экранға кеңейту">⤢ <span class="sr-only">Толық экран</span></button></div>
+        <div class="home-chat-thread" id="home-chat-thread" role="log" aria-live="polite">
+          <div class="home-chat-greeting"><img src="{{ url_for('static', filename='mentor-avatar.png') }}" alt="" width="62" height="62"><b data-ui="greeting">Сәлем! Сұрағың бар ма?</b><p data-ui="greetingHint">Төмендегі тақырыпты таңда немесе өз сұрағыңды жаз.</p></div>
+          <div class="home-quick-queries">
+            <button class="tone-violet" type="button" data-ui-question="askCareer" data-ui="careerPrompt" data-home-question="Мамандықты қалай таңдауға болады?">◎ Мамандық</button>
+            <button class="tone-cyan" type="button" data-ui-question="askDocs" data-ui="documents" data-home-question="Қорқыт Ата университетіне қандай құжаттар керек?">▤ Құжаттар</button>
+            <button class="tone-peach" type="button" data-ui-question="askDorm" data-ui="dorm" data-home-question="Жатақханаға қалай орналасамын?">⌂ Жатақхана</button>
+            <button class="tone-pink" type="button" data-ui-question="askAbroad" data-ui="abroad" data-home-question="Қазақстаннан шетелдік университетке қалай түсемін?">◈ Шетелде оқу</button>
+            <button class="tone-peach" type="button" data-ui-question="askPlanB" data-ui="planB" data-home-question="Грант ала алмасам не істеймін?">Грант ала алмадым</button>
+          </div>
+          <div id="home-thread-messages"></div>
+          <div class="home-chat-loading" id="home-chat-loading" data-ui="loading" hidden>✦ TALAP AI ойлануда <span>•••</span></div>
+        </div>
+        <form class="home-chat-form" id="home-chat-form" action="{{ url_for('main.chat') }}" method="get"><label class="sr-only" for="home-chat-input">Сұрағыңызды жазыңыз</label><input id="home-chat-input" name="q" maxlength="300" data-ui-placeholder="message" placeholder="Хабарлама жазыңыз..." required autocomplete="off"><button type="submit" aria-label="Жіберу">{{ icon('send') }}</button></form>
+        <div class="home-chat-bottom">
+          <a class="portal-button portal-button-soft" href="{{ url_for('main.grant_readiness') }}">{{ icon('award', 18) }} Грант тесті</a>
+          <a class="portal-button portal-button-soft" href="{{ url_for('main.chat') }}" data-ui="fullChat">Толық чат</a></div>
+      </div>
+    </div>
+    <div class="hero-copy">
+      <div class="portal-hero-label">Білім базасындағы Chatbot</div>
+      <h1><span data-ui="headingLead">Талапкерлерге арналған</span> <em data-ui="headingBot">чатбот</em></h1>
+      <p class="hero-sub" data-ui="intro">Құжаттар, гранттар және университеттер туралы сұра. Жауапты осы чаттан ал, тақырыпты қосымша сұрақпен жалғастыр.</p>
+      <div class="hero-actions">
+        <a class="portal-button portal-button-coral" id="home-career-action" data-total="{{ orientation_total }}" href="{{ url_for('main.careers') }}">Мамандық тесті</a>
+        <a class="portal-button portal-button-glass" href="{{ url_for('international.guide') }}"><span aria-hidden="true">◈</span> Шетелде оқу</a>
+      </div>
+      <aside class="home-next-step" id="home-next-step" hidden>
+        <strong>Келесі қадам</strong><p></p><a href="{{ url_for('main.planner') }}#admission-tasks">Жоспарымды ашу</a>
+      </aside>
+      <div class="hero-stats"><div><b>{{ faq_total }}+</b><span>дайын жауап</span></div><div><b>{{ universities|length }}</b><span>Қазақстандағы ЖОО</span></div><div><b>{{ guides|length + 1 }}</b><span>нұсқаулық</span></div></div>
+    </div>
+  </div>
+</section>
+<!-- Mini phone appears only after the hero chat has left the viewport. -->
+<aside class="floating-phone" id="floating-chat" aria-label="TALAP AI шағын телефон чаты" aria-hidden="true" inert>
+  <div class="floating-phone-shell" id="floating-chat-shell" aria-label="Екі рет басып толық экранға өтіңіз">
+    <div class="floating-phone-speaker" aria-hidden="true"><span></span></div>
+    <header class="floating-phone-header">
+      <img src="{{ url_for('static', filename='mentor-avatar.png') }}" width="44" height="44" alt="" class="floating-phone-avatar">
+      <div class="floating-phone-identity"><strong>TALAP AI <span>✦ LIVE</span></strong><small><i></i> Сұрағыңды жаза бер</small></div>
+      <button id="floating-chat-expand" class="floating-phone-expand" type="button" title="Толық экранға ашу" aria-label="Толық экранға ашу">⛶</button>
+      <button id="floating-chat-minimize" class="floating-phone-minimize" type="button" title="Жинау" aria-label="Шағын чатты жинау">−</button>
+    </header>
+    <div class="floating-phone-thread" id="floating-chat-thread" role="log" aria-live="polite" aria-label="Хабарламалар">
+      <p class="floating-phone-welcome">Сәлем! 👋 Білім, университет немесе жай ғана қызықты сұрақ қой.</p>
+      <div id="floating-chat-messages"></div>
+      <div class="floating-phone-loading" id="floating-chat-loading" data-ui="loading" hidden>✦ Жауап дайындалуда...</div>
+    </div>
+    <form class="floating-phone-form" id="floating-chat-form">
+      <label class="sr-only" for="floating-chat-input">Хабарламаңыз</label>
+      <input id="floating-chat-input" maxlength="300" required data-ui-placeholder="message" placeholder="Сұрағыңды жаз..." autocomplete="off">
+      <button type="submit" aria-label="Жіберу">{{ icon('send') }}</button>
+    </form>
+    <p class="floating-phone-hint">✦ Екі рет бассаң — толық экран</p>
+  </div>
+  <button class="floating-phone-launcher" id="floating-chat-launcher" type="button" aria-label="TALAP AI чатын ашу"><img src="{{ url_for('static', filename='mentor-avatar.png') }}" width="45" height="45" alt=""><span>Чат</span></button>
+</aside>
+<section class="home-knowledge" aria-labelledby="home-knowledge-title">
+  <div>
+    <h2 id="home-knowledge-title" data-ui="knowledge">Білім базасы</h2>
+    <p data-ui="knowledgeHint">Тақырыпты өзің ізде немесе чатта сұра.</p>
+  </div>
+  {% include "_searchbox.html" %}
+  <a class="portal-button portal-button-soft" href="{{ url_for('main.categories') }}" data-ui="categories">Санаттар</a>
+</section>
+<section class="portal-shortcuts" aria-labelledby="quick-start">
+  <h2 id="quick-start">Неден бастаймыз?</h2>
+  <div class="portal-shortcut-grid">
+    <a class="portal-shortcut tone-cyan" href="{{ url_for('main.university_compare') }}"><span class="portal-icon" aria-hidden="true">◫</span><strong>ЖОО салыстыру</strong><span>Қала, бағыт және қабылдау</span></a>
+    <a class="portal-shortcut tone-peach" href="{{ url_for('main.planner') }}#student-plan"><span class="portal-icon" aria-hidden="true">✓</span><strong>Жеке жоспар</strong><span>Дайындық қадамдарын белгіле</span></a>
+    <a class="portal-shortcut tone-violet" href="{{ url_for('main.planner') }}#focus-timer"><span class="portal-icon" aria-hidden="true">◷</span><strong>Оқу таймері</strong><span>Оқу мен үзіліс уақытын бөл</span></a>
+    <a class="portal-shortcut tone-pink" href="{{ url_for('main.careers') }}#career-directions"><span class="portal-icon" aria-hidden="true">✳</span><strong>Мамандықтар</strong><span>Жұмыс түрлері, дағдылар және оқу орындары</span></a>
+  </div>
+</section>
+<section class="v5-featured" id="campus-spotlight">
+ <div class="v5-featured-copy reveal"><span class="v5-featured-kicker"><span class="v5-pip"></span> CAMPUS SPOTLIGHT / 01</span><span class="v5-featured-script">Танысайық!</span><h2>Сыр елінің жүрегінде <em>үлкен мүмкіндіктер</em> бар.</h2><p>Қорқыт Ата атындағы Қызылорда университеті — аймақтың білім, ғылым және жасанды интеллект бағыттары тоғысқан орталық. Институттар, студенттік өмір, фотогалерея — бәрін бір жерден көр.</p><div class="v5-featured-metrics"><div><strong>≈11.5K</strong><small>студент · 2026</small></div><div><strong>147</strong><small>оқу бағдарламасы · 2026</small></div><div><strong>6</strong><small>институт</small></div></div><div class="v5-featured-actions"><a href="{{ url_for('main.university_detail', slug='korkyt-ata') }}" class="v5-primary-btn">Университет әлемін аш <span>↗</span></a><a href="{{ url_for('main.universities_index') }}" class="v5-underlined">Басқа ЖОО-лар →</a></div><small class="v5-featured-source">Ресми дерек: korkyt.edu.kz, 2026. Ақпарат өзгеруі мүмкін.</small></div>
+ <div class="v5-featured-photo reveal"><div class="v5-featured-photo-bg"></div><img src="https://korkyt.edu.kz/files/Matbaza/korpus/222.jpg" alt="Қорқыт Ата университетінің бас ғимараты · ресми фото" loading="lazy"><span class="v5-featured-sticker">ҚЫЗЫЛОРДА <b>·</b> KORKYT ATA</span><div class="v5-featured-bubble"><span>✳</span><div><b>Campus of possibilities</b><small>Зерттеуге дайынсың ба?</small></div></div><a class="v5-photo-credit" href="https://korkyt.edu.kz/ru/matbase/2" target="_blank" rel="noopener noreferrer">Фото: korkyt.edu.kz ↗</a></div>
+</section>
+<section class="v5-world-section section-block" id="learning-worlds">
+  <div class="section-head"><h2>Оқу және <span class="gradient-ink">студенттік өмір</span></h2><a class="portal-button portal-button-soft" href="{{ url_for('main.categories') }}">Барлық тақырыптар</a></div>
+  {% set topics = [
+    ('tech', '⌘', 'IT және AI', 'Бағдарламалау және цифрлық дағдылар.', '💻 IT және цифрлық дағдылар'),
+    ('languages', '◈', 'Тіл үйрену', 'Ағылшын тілі мен күнделікті жаттығулар.', '🌍 Тіл үйрену'),
+    ('science', '✳', 'Оқу дағдылары', 'Уақытты бөлу, қайталау және ынтаны сақтау.', '🧠 Оқу дағдылары мен мотивация'),
+    ('career', '✦', 'Мансап және тәжірибе', 'Түйіндеме, портфолио және алғашқы тәжірибе.', '💼 Мансап және тәжірибе')
+  ] %}
+  <div class="v5-world-grid">
+    {% for theme, icon, title, description, category in topics %}
+    <a class="v5-world-card world-{{ theme }} reveal" href="{{ url_for('main.category', category_id=category_ids[category]) if category in category_ids else url_for('main.categories') }}">
+      <span class="v5-world-glyph" aria-hidden="true">{{ icon }}</span><h3>{{ title }}</h3><p>{{ description }}</p><b>Тақырыпты ашу</b>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+<section class="v5-campus-preview section-block"><div class="section-head"><div><p class="section-eyebrow">03 / TALAP CAMPUS</p><h2>Қазақстан университеттерін <span class="gradient-ink">бірге аралайық.</span></h2><p class="section-desc">Әр ЖОО-ның өзіндік бағыты бар. Өз мүмкіндігіңді көр.</p></div><a class="section-link" href="{{ url_for('main.universities_index') }}">8 университетті көру ↗</a></div><div class="v5-campus-preview-grid">{% for u in universities[:4] %}<a class="v5-mini-campus reveal" href="{{ url_for('main.university_detail', slug=u.slug) }}"><span class="v5-mini-campus-icon uni-logo-wrap"><span class="uni-logo-fallback">{{ u.short[:2]|upper }}</span>{% if u.logo_url %}<img class="uni-logo-img" src="{{ u.logo_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" data-uni-logo>{% endif %}</span><span class="v5-mini-campus-copy"><small>⌖ {{ u.city }}</small><b>{{ u.name }}</b><span>{{ u.tagline }}</span></span><span class="v5-mini-campus-arrow">↗</span></a>{% endfor %}</div></section>
+<section class="v5-play-spotlight" id="play"><div class="v5-play-spotlight-art" aria-hidden="true"><span>✳</span><span>◇</span><span>✦</span><span>★</span></div><div class="v5-play-spotlight-copy"><span class="v5-play-kicker">TALAP PLAYGROUND / LEARN IS FUN</span><h2>Жай іздеме.<br><em>Ойна да, үйрен!</em></h2><p>Мамандық тесті, блиц-викторина, карточкалар және жетістік миссиясы. Білім алудың ең қызық сәті осы жерден басталады.</p><div class="v5-play-pills"><span>🧭 5 минуттық компас</span><span>⚡ Блиц-ойын</span><span>🃏 Білім карточкалары</span></div><a href="{{ url_for('main.play') }}" class="v5-primary-btn">Ойын әлеміне кіру <span>↗</span></a></div><div class="v5-play-preview"><div class="v5-play-preview-top">✦ МЕНІҢ БОЛАШАҒЫМ <small>FUN MODE</small></div><span class="v5-play-preview-emoji">🪐</span><div class="v5-play-preview-title">Discover your superpower.</div><div class="v5-play-preview-bars"><span></span><span></span><span></span><span></span><span></span></div><div class="v5-play-preview-status">✦ Әр жауап — жаңа жұлдыз</div></div></section>
+<section class="guide-home-section section-block" id="guides">
+  <div class="section-head"><div><p class="section-eyebrow">04 / ЖОЛ КАРТАСЫ</p><h2>Сұрағыңызға — <span class="gradient-ink">дайын қадамдар.</span></h2><p class="section-desc">Жай анықтама емес: қайда бару, не дайындау, қай батырманы басу керегі осында.</p></div><a class="section-link" href="{{ url_for('main.guides_index') }}">Барлық нұсқаулықтар ↗</a></div>
+  <div class="guide-grid home-guide-grid">{% for g in guides[:4] %}<a class="guide-tile tone-{{ g.accent }} reveal" href="{{ url_for('main.guide_detail', slug=g.slug) }}"><div class="guide-tile-top"><span class="guide-emoji">{{ g.icon }}</span><span class="guide-time">◷ {{ g.minutes }}</span></div><span class="guide-tag">{{ g.tag }}</span><h3>{{ g.title }}</h3><p>{{ g.lead }}</p><span class="guide-tile-foot">Қадамдарды ашу <b>↗</b></span></a>{% endfor %}</div>
+</section>
+<section class="quest-section section-block" id="quest">
+  <div class="quest-intro"><h2>Студентке арналған шағын тест</h2><p>Оқу, портфолио және қабылдау туралы үш сұраққа жауап бер.</p><div class="quest-reward" aria-live="polite">✦ <span id="quest-score">0</span> / 3 жұлдыз</div></div>
+  <div class="quest-board" id="quest-board" data-planner-url="{{ url_for('main.planner') }}">
+    <noscript><p>Тестті ойнау үшін JavaScript қажет.</p></noscript>
+    <span class="quest-count" id="quest-count"></span><div class="quest-meter"><span id="quest-meter-fill"></span></div>
+    <h3 id="quest-question"></h3><div class="quest-answers" id="quest-answers"></div>
+    <div class="quest-feedback" id="quest-feedback" aria-live="polite"></div><button class="quest-next" id="quest-next" type="button" hidden>Келесі сұрақ</button>
+  </div>
+</section>
+<section class="section-block categories-section">
+  <div class="section-head"><div><p class="section-eyebrow">05 / БІЛІМ БАЗАСЫ</p><h2>Нені білгіңіз келеді?</h2><p class="section-desc">Өзіңізге қажетті тақырыпты таңдаңыз немесе сұрағыңызды чатқа жазыңыз.</p></div><a class="section-link" href="{{ url_for('main.categories') }}">Барлық санаттар <span aria-hidden="true">↗</span></a></div>
+  <div class="grid">
+    {% for c in categories[:12] %}<a class="cat-card" href="{{ url_for('main.category', category_id=c.id) }}"><span class="cat-card-top"><span class="cat-icon" aria-hidden="true">{{ c.icon }}</span><span class="cat-arrow" aria-hidden="true">↗</span></span><span class="cat-name">{{ c.name }}</span><span class="muted">{{ c.faq_count }} сұрақ <span aria-hidden="true">·</span> Бөлімге өту</span></a>{% else %}<p class="muted">Санаттар әлі қосылмаған.</p>{% endfor %}
+  </div>
+</section>
+{% if popular %}
+<section class="section-block frequently"><div class="section-head"><div><p class="section-eyebrow">06 / ТАНЫМАЛ СҰРАҚТАР</p><h2>Жиі қойылатын сұрақтар</h2></div><a class="section-link" href="{{ url_for('main.chat') }}">Сұрағыңызды қойыңыз <span aria-hidden="true">↗</span></a></div>
+  <ul class="faq-list">
+    {% for p in popular %}<li><a href="{{ url_for('main.faq_detail', faq_id=p.faq_id) }}"><span class="faq-index">{{ '%02d'|format(loop.index) }}</span><span class="faq-title">{{ p.question }}</span><span class="tag">{{ p.icon }} {{ p.category }}</span><span class="faq-arrow" aria-hidden="true">↗</span></a></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+<section class="banner"><div><div class="banner-kicker">✦ TALAP AI</div><h2>Сұрақтар бітпесін — мүмкіндіктер басталсын!</h2><p>Біздің көмекші білім қорындағы ақпаратты тексереді және қажет болса ашық дереккөздерден іздейді.</p></div><a class="btn btn-white" href="{{ url_for('main.chat') }}">Чатты ашу <span aria-hidden="true">↗</span></a></section>
+{% endblock %}

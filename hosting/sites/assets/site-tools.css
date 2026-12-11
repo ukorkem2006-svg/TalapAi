@@ -1,0 +1,114 @@
+.site-tools { display: flex; flex: none; align-items: center; gap: 5px; }
+.site-tool, .site-language select, .reading-menu button {
+  min-height: 40px;
+  border: 1px solid #d9cfea;
+  border-radius: 10px;
+  background: #f6f1ff;
+  color: #30234f;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.site-tool { display: grid; min-width: 40px; place-items: center; padding: 0 6px; font-size: 1.2rem; }
+.site-language select { width: auto; padding-inline: 5px; font-size: .8rem; }
+.site-reading { position: relative; }
+.site-reading summary { list-style: none; }
+.site-reading summary::-webkit-details-marker { display: none; }
+#admission-statistics { scroll-margin-top: 98px; }
+.reading-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 4;
+  display: grid;
+  gap: 6px;
+  min-width: 210px;
+  margin-top: 6px;
+  padding: 9px;
+  border: 1px solid #d9cfea;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 9px 22px #37205138;
+}
+.reading-menu button { padding: 6px 10px; text-align: start; }
+.reading-menu p, .dictation-status { margin: 0; font-size: .82rem; line-height: 1.45; }
+.dictation-status:not(:empty) { padding: 3px 12px 6px; }
+:where(.site-tool, .site-language select, .reading-menu button, .dictate-button):focus-visible {
+  outline: 3px solid #8867ec;
+  outline-offset: 2px;
+}
+:is(.home-chat-form, .floating-phone-form, .chat-compose) .dictate-button {
+  display: grid;
+  box-sizing: border-box;
+  flex: 0 0 36px;
+  place-items: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #e1d8f4;
+  border-radius: 9px;
+  background: #f0eafe;
+  color: #452aa4;
+  cursor: pointer;
+}
+:is(.home-chat-form, .floating-phone-form, .chat-compose) .dictate-button[aria-pressed='true'] {
+  background: #fce0e7;
+  color: #902342;
+}
+:is(.home-chat-form, .floating-phone-form, .chat-compose):has(.dictate-button) :is(input, textarea) { min-width: 0; }
+
+/* Keep the controls in the header when the primary navigation collapses. */
+@media (min-width: 1151px) {
+  .topbar .nav-links { flex: 1; min-width: 0; flex-wrap: wrap; justify-content: center; margin-inline: 0; padding-block: 6px; }
+}
+@media (max-width: 620px) {
+  .topbar .nav { gap: 6px; }
+  .topbar .brand { flex: none; }
+  .site-tools { margin-inline-start: auto; }
+  .js-nav .topbar .nav-toggle { order: 3; margin-inline-start: 0; padding-inline: 6px; }
+  .js-nav .topbar .nav-toggle .talap-icon { display: none; }
+}
+@media (max-width: 365px) {
+  .topbar .brand-type { display: none; }
+  .site-tool, .site-language select { min-height: 42px; }
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --portal-ink: #f4edff;
+  --portal-muted: #cdc0e2;
+  --portal-border: #594777;
+  --portal-indigo: #ccb5ff;
+  --text: #f4edff;
+  --muted: #cdc0e2;
+  --line: #594777;
+  --card: #26203b;
+  --bg: #171223;
+  background: #171223;
+}
+html[data-theme='dark'] body { background: #171223; color: #f4edff; }
+html[data-theme='dark'] :is(.topbar, .nav-more-panel, .reading-menu, .home-chat-frame, .home-chat-top,
+  .chat-head, .chat-main, .composer-area, .chat-resources, .home-knowledge, .floating-phone-shell,
+  .path-card, .v5-campus-card, .guide-tile, .cat-card, .card, .grant-card, .grant-progress,
+  .grant-sources, .career-recommendation, .side-guide-link) {
+  background: #26203b;
+  border-color: #594777;
+  color: #f4edff;
+}
+html[data-theme='dark'] :is(.home-chat-thread, .chat-main .chat-window, .floating-phone-thread) { background: #20182f; }
+html[data-theme='dark'] :is(.site-tool, .site-language select, .reading-menu button,
+  .home-message-bubble, .chat-main .bubble.bot, .chat-follow-ups button, .msg-note, .msg-source,
+  .home-source-link, .home-guide-response, .chat-guide-card, .chat-resources a,
+  .home-chat-form input, .chat-compose textarea, .floating-phone-form input, .search-field,
+  .search-field input, .suggest, .grant-option) {
+  background: #342748;
+  border-color: #6b568c;
+  color: #f6efff;
+}
+html[data-theme='dark'] :is(.home-message.from-user .home-message-bubble, .chat-main .bubble.user) { background: #5839a9; color: #fff; }
+html[data-theme='dark'] :is(.home-chat-name, .home-chat-greeting, .chat-head-text, .brand-type, .grant-review p) { color: #f6efff; }
+html[data-theme='dark'] :is(.home-chat-frame, .chat-main, .topbar) :is(input,textarea)::placeholder { color: #d3c4e9; }
+html[data-theme='dark'] :is(.topbar .brand, .site-tool) svg { color: inherit; }
+html[data-theme='dark'] .reading-menu { color: #f4edff; }
+html[data-theme='dark'] .profession-preview { --path-tint: #3b2b53; --path-ink: #ebddff; }
+html[data-theme='dark'] .profession-preview :is(.profession-direction, figcaption) { color: #d9c9ed; }
+html[data-theme='dark'] .career-job-list a { color: #dbbfff; }

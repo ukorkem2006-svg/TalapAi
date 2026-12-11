@@ -1,0 +1,82 @@
+{% from '_icons.html' import icon %}
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15133f">
+  <meta name="description" content="TALAP AI — университеттер, оқу, IT, ғылым мен қызықты ойындар туралы ақылды білім көмекшісі.">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}TALAP AI — Білім әлеміндегі AI көмекші{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='portal.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='interface.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site-tools.css') }}">
+  <script src="{{ url_for('static', filename='site-tools.js') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-ui="skip">Негізгі мазмұнға өту</a>
+  <header class="topbar">
+    <nav class="container nav" aria-label="Негізгі мәзір">
+      <a class="brand" href="{{ url_for('main.index') }}" aria-label="TALAP AI — басты бет">
+        <span class="brand-mark" aria-hidden="true">T<span>✦</span></span>
+        <span class="brand-type"><b>TALAP<span class="brand-ai">AI</span></b><small>Болашаққа жол</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+        {{ icon('menu') }} <span data-ui="menu">Мәзір</span>
+      </button>
+      <div class="nav-links" id="site-nav">
+        <a class="portal-nav-link tone-pink" href="{{ url_for('main.careers') }}" {% if request.endpoint == 'main.careers' %}aria-current="page"{% endif %}>{{ icon('compass') }} <span data-ui="careers">Мамандықтар</span></a>
+        <a class="portal-nav-link tone-cyan" href="{{ url_for('main.universities_index') }}" {% if request.endpoint in ('main.universities_index', 'main.university_detail', 'main.university_compare') %}aria-current="page"{% endif %}>{{ icon('graduation-cap') }} <span data-ui="universities">Университеттер</span></a>
+        <a class="portal-nav-link tone-violet" href="{{ url_for('main.admission') }}" {% if request.endpoint == 'main.admission' %}aria-current="page"{% endif %}>{{ icon('clipboard-check') }} <span data-ui="admissions">Қабылдау</span></a>
+        <a class="portal-nav-link tone-violet" href="{{ url_for('main.guides_index') }}" {% if request.endpoint in ('main.guides_index', 'main.guide_detail') %}aria-current="page"{% endif %}>{{ icon('book-open') }} <span data-ui="guides">Нұсқаулықтар</span></a>
+        <a class="portal-nav-link tone-peach" href="{{ url_for('main.planner') }}" {% if request.endpoint == 'main.planner' %}aria-current="page"{% endif %}>{{ icon('list-checks') }} <span data-ui="plan">Жоспарым</span></a>
+        <details class="nav-more">
+          <summary {% if request.endpoint in ('main.play', 'main.categories', 'main.category', 'main.faq_detail', 'main.search', 'main.grant_readiness', 'international.guide') or (request.endpoint or '').startswith('main.admin_') %}class="is-current"{% endif %}><span data-ui="sections">Бөлімдер</span> <span class="nav-chevron" aria-hidden="true"></span></summary>
+          <div class="nav-more-panel">
+            <a href="{{ url_for('international.guide') }}" {% if request.endpoint == 'international.guide' %}aria-current="page"{% endif %}>{{ icon('compass') }} <span data-ui="abroad">Шетелде оқу</span></a>
+            <a href="{{ url_for('main.admission', _anchor='admission-statistics') }}">{{ icon('list-checks') }} <span data-ui="statistics">Қабылдау статистикасы</span></a>
+            <a class="nav-grant-quiz" href="{{ url_for('main.grant_readiness') }}" {% if request.endpoint == 'main.grant_readiness' %}aria-current="page"{% endif %}>
+              {{ icon('award') }} <span>Грантқа дайындық тесті<small>5 сұрақ · нәтижесі бірден</small></span>
+            </a>
+            <a href="{{ url_for('main.play') }}" {% if request.endpoint == 'main.play' %}aria-current="page"{% endif %}>{{ icon('gamepad-2') }} TALAP Play</a>
+            <a href="{{ url_for('main.categories') }}" {% if request.endpoint == 'main.categories' %}aria-current="page"{% endif %}>{{ icon('library') }} <span data-ui="knowledge">Білім базасы</span></a>
+            <a href="{{ url_for('main.search') }}" {% if request.endpoint == 'main.search' %}aria-current="page"{% endif %}>{{ icon('search') }} Сұрақ іздеу</a>
+            <a href="{{ url_for('main.university_compare') }}" {% if request.endpoint == 'main.university_compare' %}aria-current="page"{% endif %}>{{ icon('scale') }} ЖОО салыстыру</a>
+            {% if is_admin %}
+              <div class="nav-admin-panel" aria-label="Әкімші құралдары">
+                <a href="{{ url_for('main.admin_home') }}">Панель</a>
+                <a href="{{ url_for('main.admin_faq') }}">FAQ</a>
+                <a href="{{ url_for('main.admin_log') }}">Журнал</a>
+                <a href="{{ url_for('main.admin_feedback') }}">Пікірлер</a>
+                <a href="{{ url_for('main.admin_backup') }}">Көшірмелер</a>
+                <a href="{{ url_for('main.admin_password') }}">Құпия сөз</a>
+                <form method="post" action="{{ url_for('main.admin_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="link">Шығу</button></form>
+              </div>
+            {% else %}
+              <a href="{{ url_for('main.admin_login') }}" class="nav-admin"><span aria-hidden="true">⚙</span> Әкімші</a>
+            {% endif %}
+          </div>
+        </details>
+        <a class="portal-nav-link nav-chat-mobile tone-violet" href="{{ url_for('main.chat') }}" {% if request.endpoint == 'main.chat' %}aria-current="page"{% endif %}>{{ icon('message-circle') }} <span data-ui="chat">AI-чат</span></a>
+      </div>
+      <a class="nav-cta" href="{{ url_for('main.chat') }}" {% if request.endpoint == 'main.chat' %}aria-current="page"{% endif %}>{{ icon('message-circle') }} <span data-ui="chat">AI-чат</span></a>
+      {% include '_site_tools.html' %}
+    </nav>
+  </header>
+  <main class="container page-main" id="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<p class="alert {{ cat }}" role="status">{{ msg }}</p>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="container footer">
+    <div><span class="footer-logo">T✦</span> <strong>TALAP AI</strong><span class="footer-separator">/</span><span>Білім әлеміндегі цифрлық серігің</span></div>
+    <p>Оқу жобасы. Жауаптар анықтамалық сипатта. Ресми қабылдау талаптарын, мерзімдер мен бағаларды әр оқу орнынан тексеріңіз.</p>
+    <span class="footer-year">© 2026</span>
+  </footer>
+</body>
+</html>

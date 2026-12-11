@@ -1,0 +1,5 @@
+[tool.ruff]
+exclude = ["vendor", ".venv"]
+
+[tool.ruff.lint]
+ignore = ["BLE001", "RUF100", "SIM905", "UP036", "DTZ"]  # DTZ: қосымша жергілікті уақытпен жұмыс істейді

@@ -1,0 +1,111 @@
+{% extends "admin_base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_admin_ui.html" import empty %}
+{% block title %}Басқару панелі · TALAP AI{% endblock %}
+{% block admin_content %}
+<header class="admin-hero">
+  <div class="admin-hero-copy">
+    <p class="admin-kicker">TALAP AI · Әкімші</p>
+    <h1>Басқару панелі</h1>
+    <p>Білім қорын басқарыңыз, сұрауларды және жауап сапасын бақылаңыз.</p>
+    <div class="admin-actions">
+      <a class="admin-button admin-button-mint" href="{{ url_for('main.admin_faq_new') }}">{{ icon('book-open', 17) }} Жаңа FAQ</a>
+      <a class="admin-button admin-button-on-dark" href="{{ url_for('main.admin_log', unanswered=1) }}">Жауапсыздар журналы {{ icon('arrow-right', 16) }}</a>
+    </div>
+  </div>
+  <div class="admin-hero-mark" aria-hidden="true"><span>T</span><b>✦</b></div>
+</header>
+
+{% if default_pw %}
+<p class="alert warn" role="alert">Қауіпсіздік үшін әдепкі құпия сөзді <a href="{{ url_for('main.admin_password') }}">ауыстырыңыз</a>.</p>
+{% endif %}
+
+<section class="admin-metrics" aria-label="Жалпы көрсеткіштер">
+  <a class="admin-metric" href="{{ url_for('main.admin_faq') }}">
+    <span class="admin-glyph">{{ icon('library', 19) }}</span>
+    <strong>{{ d.faq_count }}</strong><span>FAQ жазбасы</span><small>{{ d.category_count }} санат</small>
+  </a>
+  <a class="admin-metric" href="{{ url_for('main.admin_log') }}">
+    <span class="admin-glyph admin-glyph-blue">{{ icon('list-checks', 19) }}</span>
+    <strong>{{ d.stats.total }}</strong><span>Журналдағы сұрау</span><small>{{ d.stats.answered }} сұрауға жауап бар</small>
+  </a>
+  <a class="admin-metric" href="{{ url_for('main.admin_log', unanswered=1) }}">
+    <span class="admin-glyph admin-glyph-amber">{{ icon('message-circle', 19) }}</span>
+    <strong>{{ d.stats.unanswered }}</strong><span>Жауапсыз сұрау</span><small>Журналдағы жалпы саны</small>
+  </a>
+  <div class="admin-metric">
+    <span class="admin-glyph admin-glyph-mint">{{ icon('clipboard-check', 19) }}</span>
+    <strong>{{ (d.answer_rate ~ '%') if d.stats.total else '—' }}</strong><span>Жауап берілген үлес</span>
+    <small>{{ 'Барлық сұрау бойынша' if d.stats.total else 'Сұрау әлі жоқ' }}</small>
+  </div>
+</section>
+
+<div class="admin-dashboard-grid">
+  <section class="admin-panel" aria-labelledby="activity">
+    <div class="admin-panel-head">
+      <div><h2 id="activity">Сұрау белсенділігі</h2><p>Соңғы 7 күндегі сұраулар</p></div>
+      {% set weekly_total = d.daily|sum(attribute='n') %}
+      <span class="admin-chip">{{ weekly_total }} сұрау</span>
+    </div>
+    {% if weekly_total %}
+      <ol class="admin-chart" aria-label="Күндер бойынша сұраулар">
+        {% for day in d.daily %}
+          <li>
+            <div class="admin-chart-plot"><span class="admin-chart-fill {{ 'h-5' if day.n and not day.h else 'h-' ~ day.h }}" aria-hidden="true"></span></div>
+            <strong aria-label="{{ day.day }} күні {{ day.n }} сұрау">{{ day.n }}</strong><small aria-hidden="true">{{ day.day }}</small>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      {{ empty('Бұл аптада сұрау болмады', 'Жаңа іздеу немесе чат сұрауы журналға түскенде, мұнда күн бойынша көрінеді.', 'list-checks') }}
+    {% endif %}
+  </section>
+
+  <section class="admin-panel" aria-labelledby="feedback">
+    <div class="admin-panel-head">
+      <div><h2 id="feedback">Чат бағалаулары</h2><p>Пайдаланушылардың анонимді бағалары</p></div>
+      <span class="admin-glyph admin-glyph-blue">{{ icon('message-circle', 18) }}</span>
+    </div>
+    {% if feedback.total %}
+      <div class="admin-feedback-count"><strong>{{ feedback.total }}</strong><span>барлық баға</span></div>
+      <progress class="admin-progress" value="{{ feedback.positive }}" max="{{ feedback.total }}" aria-label="Пайдалы деп бағаланған жауаптар"></progress>
+      <div class="admin-feedback-legend"><span>{{ feedback.positive }} пайдалы</span><span>{{ feedback.total - feedback.positive }} түзету қажет</span></div>
+    {% else %}
+      {{ empty('Әзірге баға жоқ', 'Бағалар чаттағы жауапқа дауыс берілгеннен кейін көрінеді.', 'message-circle') }}
+    {% endif %}
+    <a class="admin-text-link" href="{{ url_for('main.admin_feedback') }}">Бағалауларды ашу {{ icon('arrow-right', 16) }}</a>
+  </section>
+
+  <section class="admin-panel" aria-labelledby="unanswered">
+    <div class="admin-panel-head">
+      <div><h2 id="unanswered">Жауап табылмаған сұраулар</h2><p>FAQ жазбасы әлі қосылмаған, жиі қайталанған сұраулар.</p></div>
+      <a class="admin-text-link" href="{{ url_for('main.admin_log', unanswered=1) }}">Журнал {{ icon('arrow-right', 16) }}</a>
+    </div>
+    {% if d.top_unanswered %}
+      <ul class="admin-queue">
+        {% for item in d.top_unanswered %}
+          <li><span class="admin-chip admin-chip-amber" aria-label="{{ item.n }} рет">{{ item.n }}×</span><span class="admin-queue-name">{{ item.query_text }}</span><a class="admin-button admin-button-secondary" href="{{ url_for('main.admin_faq_new', question=item.query_text) }}">FAQ қосу</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {{ empty('Қарауды қажет ететін жаңа сұрау жоқ', 'Жауапсыз қалған сұраулар журналда сақталады.', 'clipboard-check') }}
+    {% endif %}
+  </section>
+
+  <section class="admin-panel" aria-labelledby="popular">
+    <div class="admin-panel-head">
+      <div><h2 id="popular">Жиі табылған FAQ</h2><p>Сұрау журналындағы сәйкестіктер</p></div>
+      <span class="admin-glyph">{{ icon('book-open', 18) }}</span>
+    </div>
+    {% if d.top_faq %}
+      <ul class="admin-queue admin-queue-compact">
+        {% for item in d.top_faq %}
+          <li><a class="admin-queue-name" href="{{ url_for('main.admin_faq_edit', faq_id=item.id) }}">{{ item.question }}</a><span class="admin-chip" aria-label="{{ item.n }} рет">{{ item.n }}×</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      {{ empty('Сәйкестік әлі жоқ', 'FAQ арқылы табылған жауаптар осында шығады.', 'book-open') }}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

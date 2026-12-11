@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block title %}Мамандық таңдау — TALAP AI{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='pathway.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='career-quiz.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='career-previews.css') }}">
+<script type="module" src="{{ url_for('static', filename='orientation.js') }}"></script>
+{% endblock %}
+{% block content %}
+{% set chapters = [
+  ('Алғашқы жоба', 'Күнделікті істерден бастайық. Өзің істегің келетінін таңда.'),
+  ('Жаңа идеялар', 'Мектепте немесе кампуста осы істерге мүмкіндік туды деп елестет.'),
+  ('Жоба үстінде', 'Жобаның әр міндеті әртүрлі. Қайсысына ықыласпен кірісер едің?'),
+  ('Нәтижеге қарай', 'Соңғы тапсырмалар. Қандай іске тағы уақыт бөлгің келер еді?')
+] %}
+<section class="path-hero career-hero" aria-labelledby="career-title">
+  <div class="path-hero-copy">
+    <p class="path-kicker">Мамандық таңдау</p>
+    <h1 id="career-title">Саған қандай жұмыс қызық?</h1>
+    <p>Төрт шағын кезеңде өзіңе ұнайтын істерді бағала. Соңында қызығушылықтарыңды салыстырып, Қазақстандағы оқу бағыттарын зертте.</p>
+    <div class="portal-actions">
+      <button type="button" class="path-button path-button-accent" id="orientation-start" hidden>Тестті бастау</button>
+      <a class="path-button path-button-glass" href="#career-directions">Мамандықтарды қарау</a>
+    </div>
+    <p class="career-hero-meta">{{ activities|length }} тапсырма · 6 қызығушылық бағыты · <a href="#career-method">RIASEC әдісі</a></p>
+  </div>
+  <div class="career-compass" aria-hidden="true">
+    <span class="compass-center">T</span>
+    {% for direction in directions.values() %}<span class="compass-point path-{{ direction.tone }}">{{ direction.code }}</span>{% endfor %}
+  </div>
+</section>
+
+<section id="orientation" class="orientation-module" data-activities='{{ activities|tojson }}' hidden aria-label="Қызығушылық тесті">
+  <form id="orientation-form" class="path-card orientation-form">
+    <div class="orientation-progress">
+      <ol class="orientation-chapters" aria-label="Тест кезеңдері">
+        {% for title, description in chapters %}
+        <li><button type="button" data-chapter data-start="{{ loop.index0 * 6 }}" data-description="{{ description }}"><span aria-hidden="true">{{ loop.index }}</span>{{ title }}</button></li>
+        {% endfor %}
+      </ol>
+      <progress id="orientation-progress" value="0" max="{{ activities|length }}" aria-label="Тест прогресі"></progress>
+    </div>
+    <div class="orientation-question-stage">
+      <div class="orientation-question-context">
+        <span class="orientation-count" id="orientation-count"></span>
+        <p id="orientation-chapter-description"></p>
+      </div>
+      <h2 id="orientation-question" aria-describedby="orientation-count" tabindex="-1"></h2>
+    </div>
+    <fieldset class="orientation-options">
+      <legend>Бұл іс саған қаншалықты қызық?</legend>
+      {% for answer in ['Қызық емес', 'Онша қызық емес', 'Бейтарап', 'Қызық', 'Өте қызық'] %}
+      <label><input type="radio" name="interest" value="{{ loop.index }}" required><span class="orientation-rating" aria-hidden="true">{{ loop.index }}</span><span>{{ answer }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <footer class="orientation-actions">
+      <button type="button" class="path-button path-button-soft" id="orientation-back"><span aria-hidden="true">←</span> Алдыңғы</button>
+      <button type="button" class="path-button path-button-soft" id="orientation-return" hidden>Нәтижеге оралу</button>
+      <button type="submit" class="path-button path-button-primary" id="orientation-next">Келесі <span aria-hidden="true">→</span></button>
+    </footer>
+  </form>
+  <section class="path-card orientation-result" id="orientation-result" aria-labelledby="orientation-result-title" hidden>
+    <header class="orientation-result-heading">
+      <p class="orientation-count">{{ activities|length }} тапсырма аяқталды</p>
+      <h2 id="orientation-result-title" tabindex="-1">Қызығушылық профилің</h2>
+      <p id="orientation-summary"></p>
+    </header>
+    <div class="career-recommendations" id="orientation-matches" hidden>
+      {% for key, direction in directions.items() %}
+      <article class="career-recommendation path-{{ direction.tone }}" data-recommendation="{{ key }}" hidden>
+        <p class="orientation-domain"><span aria-hidden="true">{{ direction.code }}</span>{{ direction.interest }}</p>
+        <h3>{{ direction.name }}</h3>
+        <p data-interest-reason></p>
+        <p>{{ direction.jobs|join(' · ') }}</p>
+        <div class="orientation-recommendation-actions">
+          <a class="path-button path-button-soft" href="#trial-{{ key }}">Шағын тапсырма</a>
+          <a class="path-button path-button-primary" href="{{ url_for('main.universities_index', interest=key) }}">Университеттер <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <section class="orientation-profile" aria-labelledby="orientation-scores-title">
+      <h3 id="orientation-scores-title">Алты бағытты салыстыр</h3>
+      <div id="orientation-scores" class="orientation-scores">
+        {% for key, direction in directions.items() %}
+          <div class="orientation-score path-{{ direction.tone }}" data-score="{{ key }}">
+            <span class="path-icon" aria-hidden="true">{{ direction.code }}</span>
+            <div><a href="#career-{{ key }}">{{ direction.interest }}</a><meter min="0" max="5" value="0" aria-label="{{ direction.interest }}"></meter></div>
+            <span data-score-value></span>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="path-quiet">Әр көрсеткіш төрт жауаптың орташа бағасын көрсетеді.</p>
+    </section>
+    <footer class="orientation-result-actions">
+      <a class="path-button path-button-primary" href="#career-directions">Барлық бағыттар</a>
+      <a class="path-button path-button-soft" href="{{ url_for('main.planner') }}">Жоспарымды ашу</a>
+      <button class="path-button path-button-soft" id="orientation-review" type="button">Жауаптарды өзгерту</button>
+      <button class="path-button path-button-soft" id="orientation-restart" type="button">Қайта өту</button>
+    </footer>
+  </section>
+  <p class="path-quiet" id="orientation-storage" role="status"></p>
+</section>
+
+<section id="career-directions" class="path-directory" aria-labelledby="directions-title">
+  <div class="path-section-heading">
+    <div><h2 id="directions-title">Мамандық бағыттары</h2><p>Әр бағыттағы жұмыс түрлерін, керекті дағдыларды және оқу орындарын қара.</p></div>
+  </div>
+  <div class="career-grid">
+  {% for key, direction in directions.items() %}
+    <article class="path-card career-card path-{{ direction.tone }}" id="career-{{ key }}" data-direction="{{ key }}">
+      <div class="career-card-heading"><span class="path-icon" aria-hidden="true">{{ direction.icon }}</span><span class="career-match" hidden>Жауаптарыңа жақын</span></div>
+      <h3>{{ direction.name }}</h3>
+      <p>{{ direction.description }}</p>
+      <dl>
+        <div>
+          <dt>Мамандықтар</dt>
+          <dd>
+            <ul class="career-job-list">
+              {% set preview_titles = direction.previews|map(attribute='title')|list %}
+              {% for preview in direction.previews %}
+                <li><a href="#profession-{{ preview.slug }}"><span>{{ preview.title }}</span><span aria-hidden="true">↘</span></a></li>
+              {% endfor %}
+              {% for job in direction.jobs if job not in preview_titles %}
+                <li>{{ job }}</li>
+              {% endfor %}
+            </ul>
+          </dd>
+        </div>
+        <div><dt>Дағдылар</dt><dd>{{ direction.skills|join(' · ') }}</dd></div>
+      </dl>
+      {% set trial = trials[key] %}
+      <details class="career-trial" id="trial-{{ key }}">
+        <summary>Мамандықты байқап көр</summary>
+        <form data-career-trial>
+          <h4>{{ trial[0] }}</h4>
+          <p>{{ trial[1] }}</p>
+          <fieldset aria-label="{{ trial[0] }}">
+            {% for label, feedback in trial[2] %}
+            <label><input type="radio" name="choice" value="{{ loop.index0 }}" data-feedback="{{ feedback }}" required><span>{{ label }}</span></label>
+            {% endfor %}
+          </fieldset>
+          <button type="submit" class="path-button path-button-primary">Жауапты тексеру</button>
+          <p class="trial-feedback" role="status" hidden></p>
+        </form>
+      </details>
+      <a class="path-button path-button-soft" href="{{ url_for('main.universities_index', interest=key) }}">Осы бағыттағы ЖОО</a>
+    </article>
+  {% endfor %}
+  </div>
+  <section class="profession-directory" aria-labelledby="profession-title">
+    <header class="path-section-heading">
+      <div>
+        <h2 id="profession-title">Мамандықтың бір күні</h2>
+        <p>Мамандықты ашып, студенттер не үйренетінін және мамандар жұмыста не істейтінін қара.</p>
+      </div>
+    </header>
+    <div class="profession-previews">
+      {% for key, direction in directions.items() %}
+        {% for preview in direction.previews %}
+          <details class="path-card profession-preview path-{{ direction.tone }}" name="profession-preview" data-profession-preview>
+            <summary>
+              <span class="profession-icon" aria-hidden="true">{{ direction.icon }}</span>
+              <span class="profession-label">
+                <span class="profession-name">{{ preview.title }}</span>
+                <span class="profession-direction">{{ direction.name }}</span>
+              </span>
+              <span class="profession-chevron" aria-hidden="true"></span>
+            </summary>
+            <div id="profession-{{ preview.slug }}" class="profession-content">
+              <div class="profession-media">
+                <figure>
+                  <img src="{{ url_for('static', filename='career-media/' ~ preview.slug ~ '.jpg') }}"
+                       alt="{{ preview.photo_alt }}" loading="lazy" decoding="async" data-profession-photo>
+                  <figcaption>
+                    Сурет · <a href="https://unsplash.com/photos/{{ preview.photo_id }}" target="_blank" rel="noopener noreferrer">{{ preview.photo_author }}</a>
+                    · <a href="https://unsplash.com/license" target="_blank" rel="noopener noreferrer">Unsplash лицензиясы</a>
+                  </figcaption>
+                </figure>
+                <figure>
+                  <iframe src="https://www.youtube-nocookie.com/embed/{{ preview.video_id }}?cc_load_policy=1"
+                          title="{{ preview.title }} — мамандық туралы бейне" loading="lazy"
+                          referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture"
+                          allowfullscreen data-profession-video></iframe>
+                  <figcaption>
+                    <a href="https://www.youtube.com/watch?v={{ preview.video_id }}" target="_blank" rel="noopener noreferrer">CareerOneStop</a>
+                    · АҚШ-тағы жұмыс мысалы · Ағылшын тілінде
+                    <p>{{ preview.video_summary }}</p>
+                  </figcaption>
+                </figure>
+              </div>
+              <dl class="profession-facts">
+                <div><dt>Оқу пәндері</dt><dd>{{ preview.study }}</dd></div>
+                <div><dt>Практика</dt><dd>{{ preview.practice }}</dd></div>
+                <div><dt>Студенттік өмір</dt><dd>{{ preview.student_life }}</dd></div>
+                <div><dt>Жұмыс күні</dt><dd>{{ preview.work }}</dd></div>
+              </dl>
+            </div>
+          </details>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </section>
+  <aside class="grant-sources career-method" id="career-method" aria-labelledby="career-sources-title">
+    <h2 id="career-sources-title">Тест қалай жасалған?</h2>
+    <p>TALAP тапсырмалары Джон Холландтың RIASEC моделіндегі алты қызығушылық бағытына сүйенеді. Нәтижені мамандықтарды зерттеуге арналған бағдар ретінде пайдалан. Тапсырмалар TALAP үшін жазылды және психометриялық тексеруден өткен жоқ. Жауаптар осы браузерде сақталады.</p>
+    <ul>
+      <li><a href="https://www.enbek.kz/kk/atlas/about" target="_blank" rel="noopener noreferrer">Қазақстанның жаңа мамандықтар атласы</a></li>
+      <li><a href="https://www.onetcenter.org/reports/IP_Manual.html" target="_blank" rel="noopener noreferrer">RIASEC моделі туралы O*NET® Interest Profiler нұсқаулығы</a></li>
+      <li><a href="https://github.com/affromero/riasec-co" target="_blank" rel="noopener noreferrer">Нәтижені ЖОО бағдарламаларымен байланыстыру үлгісі · riasec-co (GitHub)</a></li>
+    </ul>
+  </aside>
+</section>
+<noscript><p class="path-quiet">Тестті өту үшін JavaScript қажет. Мамандық карточкаларын қазір де қарай аласың.</p></noscript>
+{% endblock %}

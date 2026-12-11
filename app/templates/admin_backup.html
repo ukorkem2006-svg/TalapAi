@@ -1,0 +1,56 @@
+{% extends "admin_base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_admin_ui.html" import empty, confirm_post, date_label with context %}
+{% block title %}Сақтық көшірмелер · TALAP AI{% endblock %}
+{% block admin_content %}
+<header class="admin-page-head">
+  <div><h1>Сақтық көшірмелер</h1><p>Дерекқорды сақтаңыз, көшірмесін жүктеп алыңыз немесе бұрынғы күйін қалпына келтіріңіз.</p></div>
+</header>
+
+<div class="admin-backup-grid">
+  <section class="admin-panel" aria-labelledby="create-backup">
+    <div class="admin-panel-head"><div><h2 id="create-backup">Көшірме жасау</h2><p>Ағымдағы деректерді SQLite файлына сақтаңыз.</p></div><span class="admin-glyph admin-glyph-mint">{{ icon('download', 18) }}</span></div>
+    <form method="post" action="{{ url_for('main.admin_backup_create') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="admin-button" type="submit">Көшірме жасау</button>
+    </form>
+  </section>
+  <section class="admin-panel" aria-labelledby="upload-backup">
+    <div class="admin-panel-head"><div><h2 id="upload-backup">Көшірме импорттау</h2><p>Импортталған файл қалпына келтіру үшін тізімге қосылады.</p></div></div>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('main.admin_backup_upload') }}" class="admin-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="backup-file">SQLite файлы <span>· .sqlite немесе .db, 950 КБ дейін</span></label>
+      <input type="file" id="backup-file" name="file" accept=".sqlite,.db" required>
+      <div><button type="submit" class="admin-button admin-button-secondary">Файлды импорттау</button></div>
+    </form>
+  </section>
+</div>
+
+<section class="admin-panel" aria-labelledby="backup-list">
+  <div class="admin-panel-head">
+    <div><h2 id="backup-list">Сақталған көшірмелер</h2><p>Қалпына келтіру алдында ағымдағы деректердің қауіпсіздік көшірмесі автоматты жасалады.</p></div>
+    <span class="admin-chip">{{ backups|length }} файл</span>
+  </div>
+  {% if backups %}
+    <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Сақтық көшірме файлдары">
+      <table class="admin-table">
+        <thead><tr><th scope="col">Файл</th><th scope="col">Өлшемі</th><th scope="col">Уақыты</th><th scope="col">Әрекеттер</th></tr></thead>
+        <tbody>
+        {% for item in backups %}
+          <tr>
+            <td class="admin-table-text"><strong>{{ item.name }}</strong>{% if item.name.startswith('pre_restore_') %}<small class="admin-table-note">Қауіпсіздік көшірмесі</small>{% endif %}</td>
+            <td>{{ item.size }} байт</td><td>{{ date_label(item.modified) }}</td>
+            <td><div class="admin-row-actions">
+              <a class="admin-text-link" href="{{ url_for('main.admin_backup_download', name=item.name) }}">{{ icon('download', 15) }} Жүктеп алу</a>
+              {{ confirm_post(url_for('main.admin_backup_restore'), 'Қалпына келтіру', 'Ағымдағы деректер мен әкімші аккаунттары осы файлдағы нұсқамен ауысады. Содан кейін қайта кіріңіз.', {'name': item.name}, 'Көшірмені қалпына келтіру') }}
+            </div></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {{ empty('Көшірмелер жоқ', 'Алғашқы көшірмені жасаңыз немесе дайын файлды импорттаңыз.', 'download') }}
+  {% endif %}
+</section>
+{% endblock %}

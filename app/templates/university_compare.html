@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Университеттерді салыстыру — TALAP AI{% endblock %}
+{% block content %}
+<section class="portal-page-hero comparison-hero">
+  <div>
+    <h1>Университеттерді салыстыр</h1>
+    <p>Қаласын, оқу бағыттарын және ресми қабылдау сілтемелерін бір жерден қара.</p>
+    <div class="portal-actions"><a class="portal-button portal-button-glass" href="{{ url_for('main.universities_index') }}">Каталогқа оралу</a></div>
+  </div>
+</section>
+
+{% if schools %}
+<section class="portal-panel comparison-results" aria-labelledby="comparison-title">
+  <div class="portal-panel-heading"><span class="portal-icon tone-cyan" aria-hidden="true">◫</span><h2 id="comparison-title">Салыстыру нәтижесі</h2></div>
+  <div class="comparison-table-wrap" tabindex="0" role="region" aria-labelledby="comparison-title">
+    <table class="comparison-table">
+      <thead><tr><th scope="col">Сипаттама</th>{% for school in schools %}<th scope="col"><a href="{{ url_for('main.university_detail', slug=school.slug) }}">{{ school.name }}</a></th>{% endfor %}</tr></thead>
+      <tbody>
+        <tr><th scope="row">Қала</th>{% for school in schools %}<td>{{ school.city }}</td>{% endfor %}</tr>
+        <tr><th scope="row">Оқу бағыттары</th>{% for school in schools %}<td><ul>{% for area in school.areas %}<li>{{ area }}</li>{% endfor %}</ul></td>{% endfor %}</tr>
+        <tr><th scope="row">Қабылдау</th>{% for school in schools %}<td><a class="portal-button portal-button-primary" href="{{ school.admission }}" target="_blank" rel="noopener noreferrer">Ресми қабылдау</a></td>{% endfor %}</tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="portal-panel compare-picker" aria-labelledby="picker-title">
+  <div class="portal-panel-heading">
+    <span class="portal-icon tone-violet" aria-hidden="true">◈</span>
+    <div><h2 id="picker-title">Университеттерді таңда</h2><p>Бір салыстыруға 2 немесе 3 университет қосуға болады.</p></div>
+  </div>
+  {% if error %}<p class="alert error" role="alert">{{ error }}</p>{% endif %}
+  <form action="{{ url_for('main.university_compare') }}" method="get">
+    <div class="compare-options">
+      {% for school in universities %}
+      <label class="compare-option"><input type="checkbox" name="university" value="{{ school.slug }}" {% if school.slug in selected %}checked{% endif %}><span><strong>{{ school.name }}</strong><small>{{ school.city }}</small></span></label>
+      {% endfor %}
+    </div>
+    <button type="submit" class="portal-button portal-button-primary">Салыстыру</button>
+  </form>
+</section>
+{% endblock %}

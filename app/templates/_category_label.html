@@ -1,0 +1,3 @@
+{% macro category_label(category) -%}
+  {% if category.icon and not category.name.startswith(category.icon) %}<span aria-hidden="true">{{ category.icon }}</span> {% endif %}{{ category.name }}
+{%- endmacro %}

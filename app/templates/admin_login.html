@@ -1,0 +1,19 @@
+{% extends "admin_base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Әкімші кіруі · TALAP AI{% endblock %}
+{% block admin_content %}
+<section class="admin-panel admin-login">
+  <span class="admin-glyph">{{ icon('clipboard-check', 23) }}</span>
+  <h1>Әкімші кіруі</h1>
+  <p>Білім қорын басқару үшін аккаунтыңызбен кіріңіз.</p>
+  {% if error %}<p class="alert error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="admin-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">Логин</label>
+    <input id="username" name="username" type="text" autocomplete="username" required>
+    <label for="password">Құпия сөз</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit" class="admin-button">Кіру {{ icon('arrow-right', 17) }}</button>
+  </form>
+</section>
+{% endblock %}

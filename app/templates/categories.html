@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Санаттар{% endblock %}
+{% block content %}
+<section class="portal-page-hero knowledge-hero">
+  <div><h1>Білім базасы</h1><p>Қабылдау, оқу дағдылары, тіл үйрену және студенттік өмір туралы сұрақтар.</p><a class="portal-button portal-button-coral" href="{{ url_for('main.search') }}">Сұрақ іздеу</a></div>
+</section>
+<div class="grid knowledge-grid">
+  {% for c in categories %}
+    <a class="cat-card {{ loop.cycle('tone-violet', 'tone-cyan', 'tone-peach', 'tone-pink') }}" href="{{ url_for('main.category', category_id=c.id) }}">
+      <span class="portal-icon" aria-hidden="true">{{ c.icon or '▤' }}</span>
+      <span class="cat-name">{{ c.name[c.icon|length:]|trim if c.icon and c.name.startswith(c.icon) else c.name }}</span>
+      <span class="muted">{{ c.faq_count }} сұрақ</span>
+    </a>
+  {% else %}
+    <p class="muted">Санаттар әлі жоқ.</p>
+  {% endfor %}
+</div>
+{% endblock %}

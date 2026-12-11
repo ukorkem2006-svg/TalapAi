@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ item.question }}{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Жол"><a href="{{ url_for('main.categories') }}">Санаттар</a> ›
+  <a href="{{ url_for('main.category', category_id=item.category_id) }}">{{ item.category }}</a></nav>
+<article class="card detail">
+  <h1>{{ item.question }}</h1>
+  <p class="answer">{{ item.answer }}</p>
+</article>
+{% include "_searchbox.html" %}
+{% if related %}
+  <h2 class="section-title">Осы санаттағы басқа сұрақтар</h2>
+  <ul class="faq-list">
+    {% for r in related %}<li><a href="{{ url_for('main.faq_detail', faq_id=r.faq_id) }}"><span class="faq-title">{{ r.question }}</span></a></li>{% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

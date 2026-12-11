@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}{{ university.name }} — TALAP Campus{% endblock %}
+{% block head %}
+<script src="{{ url_for('static', filename='campus.js') }}" defer></script>
+<script src="{{ url_for('static', filename='planner.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+{% set u = university %}
+<div class="v5-breadcrumb"><a href="{{ url_for('main.index') }}">Басты бет</a><span>/</span><a href="{{ url_for('main.universities_index') }}">Университеттер</a><span>/</span><b>{{ u.short }}</b></div>
+<section class="v5-university-hero {% if u.featured %}v5-korkyt-hero{% endif %}">
+  {% if u.campus_image %}<div class="v5-university-photo" aria-hidden="true"></div>{% endif %}
+  <div class="v5-university-aurora" aria-hidden="true"></div>
+  <div class="v5-university-copy">
+    <span class="v5-eyebrow v5-on-dark"><span class="v5-pip"></span> TALAP CAMPUS <span>·</span> {{ u.city }}</span>
+    <div class="v5-campus-identity"><span class="uni-logo-wrap"><span class="uni-logo-fallback">{{ u.short[:2]|upper }}</span>{% if u.logo_url %}<img class="uni-logo-img" src="{{ u.logo_url }}" alt="" referrerpolicy="no-referrer" data-uni-logo>{% endif %}</span><span>{{ u.short }}</span></div>
+    <h1>{{ u.name }}</h1>
+    <p>{{ u.tagline }}</p><p class="v5-uni-hero-caption">{{ u.description }}</p>
+    <div class="portal-actions">
+      <a class="portal-button portal-button-coral" target="_blank" rel="noopener noreferrer" href="{{ u.admission }}">Қабылдау ережелері</a>
+      <a class="portal-button portal-button-glass" href="{{ url_for('main.admission', school=u.slug) }}">Қабылдауға дайындалу</a>
+      <button class="campus-bookmark" type="button" data-bookmark="{{ u.slug }}" aria-pressed="false" aria-label="{{ u.name }} · Таңдаулыға сақтау" hidden><span aria-hidden="true">☆</span> Сақтау</button>
+      <a class="portal-button portal-button-glass" href="{{ url_for('main.university_compare', pick=u.slug) }}#picker-title">Салыстыру</a>
+    </div>
+    <p class="planner-storage" data-bookmark-status role="status" hidden></p>
+  </div>
+  <div class="v5-hero-note"><span>✦</span> CAMPUS EDITION <small>Білім • Бастау • Болашақ</small></div>
+</section>
+{% if u.stats %}<div class="v5-university-stats" aria-label="Университет туралы сандар">{% for value,label in u.stats %}<div><strong>{{ value }}</strong><small>{{ label }}</small></div>{% endfor %}</div>{% endif %}
+<div class="v5-uni-layout">
+  <div class="v5-uni-main">
+    <section class="v5-uni-section"><div class="v5-section-heading"><span class="v5-overline">01 / БІЛІМ</span><h2>Оқу бағыттары</h2><p>Бұл — бағыттар тізімі. Толық бағдарламалар, оқу тілі және қабылдау шарттары ресми каталогта жарияланады.</p></div><div class="v5-area-grid">{% for area in u.areas %}<a class="v5-area-card" href="{{ u.admission }}" target="_blank" rel="noopener noreferrer"><span>{{ ['✦','◈','✳','⌘','◇','✧'][loop.index0 % 6] }}</span><b>{{ area }}</b><small>Бағдарламаларды қарап шығу ↗</small></a>{% endfor %}</div></section>
+    {% if u.gallery %}<section class="v5-uni-section"><div class="v5-section-heading"><span class="v5-overline">02 / CAMPUS GALLERY</span><h2>Кампусты бір көр</h2><p>Университеттің ресми сайтынан алынған нақты фотосуреттер.</p></div><div class="v5-photo-grid">{% for item in u.gallery %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" class="v5-photo-item"><img src="{{ item.url }}" alt="{{ item.alt }}" loading="lazy"><span>{{ item.label }} <b>↗</b></span></a>{% endfor %}</div><a class="v5-attribution" href="https://korkyt.edu.kz/ru/matbase/2" target="_blank" rel="noopener noreferrer">Фотолар дереккөзі: Қорқыт Ата университетінің ресми сайты ↗</a></section>{% endif %}
+    {% if u.facilities %}<section class="v5-uni-section"><div class="v5-section-heading"><span class="v5-overline">03 / CAMPUS LIFE</span><h2>Студенттік өмір</h2><p>Оқудан бөлек, әр күнде жаңа мүмкіндік бар.</p></div><div class="v5-facility-grid">{% for icon,title,description in u.facilities %}<div class="v5-facility-card"><div class="v5-facility-icon">{{ icon }}</div><h3>{{ title }}</h3><p>{{ description }}</p></div>{% endfor %}</div></section>{% endif %}
+    {% if u.pathway %}<section class="v5-uni-section"><div class="v5-section-heading"><span class="v5-overline">04 / YOUR ROADMAP</span><h2>Мұнда қалай түсесің?</h2><p>Әр қадамды ашып, өз жоспарыңды жаса.</p></div><div class="v5-steps">{% for title,description in u.pathway %}<details class="v5-step" {% if loop.first %}open{% endif %}><summary><span>{{ '%02d'|format(loop.index) }}</span><b>{{ title }}</b><i>+</i></summary><p>{{ description }}</p></details>{% endfor %}</div><div class="v5-official-actions"><a href="https://egov.kz/cms/ru/services/university_degree/pass_pryem1" target="_blank" rel="noopener noreferrer">◈ eGov · Онлайн өтініш ↗</a><a href="{{ u.admission }}" target="_blank" rel="noopener noreferrer">↗ {{ u.short }} · Ресми қабылдау</a></div></section>{% else %}<section class="v5-uni-section"><div class="v5-section-heading"><span class="v5-overline">КЕЛЕСІ ҚАДАМ</span><h2>Түсу туралы нақты ақпарат</h2><p>Әр университеттің құжат тапсыру жолы мен талаптары әртүрлі. Ең жаңа нұсқаулықты ресми қабылдау парағынан оқы.</p></div><div class="v5-official-actions"><a href="{{ u.admission }}" target="_blank" rel="noopener noreferrer">↗ Қабылдау комиссиясы</a><a href="{{ url_for('main.guides_index') }}">◈ Жалпы нұсқаулықтар</a></div></section>{% endif %}
+    {% if u.reviews %}<section class="v5-uni-section"><div class="v5-section-heading"><span class="v5-overline">05 / REVIEWS SNAPSHOT</span><h2>Адамдар не дейді?</h2></div><div class="v5-reviews-card"><div class="v5-reviews-score"><strong>{{ u.reviews.score }}</strong><div><span>★★★★★</span><small>{{ u.reviews.count }} ашық баға · {{ u.reviews.source }}</small></div></div><p>{{ u.reviews.summary }}</p><small>{{ u.reviews.note }}</small><div class="v5-personal-note"><label for="campus-note">💬 Өзіңнің ойыңды сақта (тек осы браузерде)</label><textarea id="campus-note" rows="3" placeholder="Бұл университет туралы не білгің келеді?"></textarea><span id="campus-note-status" aria-live="polite">Жазба автоматты түрде осы құрылғыда сақталады.</span></div></div></section>{% endif %}
+    {% if u.sources %}<section class="v5-uni-section"><div class="v5-section-heading"><span class="v5-overline">06 / VERIFIED SOURCES</span><h2>Ресми дереккөздер</h2><p>Сайттағы фактілерді өзің де тексере аласың.</p></div><div class="v5-source-list">{% for title,link in u.sources %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer"><span>◉</span><b>{{ title }}</b><span>↗</span></a>{% endfor %}</div></section>{% endif %}
+  </div>
+  <aside class="v5-uni-aside"><div class="v5-sticky-card"><div class="v5-aside-icon uni-logo-wrap"><span class="uni-logo-fallback">{{ u.short[:2]|upper }}</span>{% if u.logo_url %}<img class="uni-logo-img" src="{{ u.logo_url }}" alt="" referrerpolicy="no-referrer" data-uni-logo>{% endif %}</div><span class="v5-overline">УНИВЕРСИТЕТ ПАСПОРТЫ</span><h3>{{ u.short }}</h3><p>⌖ {{ u.location or u.city }}</p><div class="v5-campus-tags">{% for area in u.areas[:4] %}<span>{{ area }}</span>{% endfor %}</div><a href="{{ u.site }}" target="_blank" rel="noopener noreferrer" class="v5-primary-btn">Ресми сайт ↗</a><a href="{{ url_for('main.universities_index') }}" class="v5-aside-back">← Басқа ЖОО-ларды салыстыру</a><small>Деректер: университеттердің ресми материалдары, 2026 жылдың қарашасында тексерілді.</small></div></aside>
+</div>
+<section class="v5-end-banner"><span>✧ TALAP AI</span><h2>Сенің сұрағың — жаңа мүмкіндіктің бастауы.</h2><p>Түсініксіз жер қалды ма? Чатботпен сөйлес.</p><a href="{{ url_for('main.chat') }}">Көмекшімен сөйлесу ↗</a></section>
+{% endblock %}

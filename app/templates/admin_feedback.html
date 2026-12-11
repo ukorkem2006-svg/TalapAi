@@ -1,0 +1,36 @@
+{% extends "admin_base.html" %}
+{% from "_admin_ui.html" import empty, date_label %}
+{% block title %}Чат бағалаулары · TALAP AI{% endblock %}
+{% block admin_content %}
+<header class="admin-page-head">
+  <div><h1>Чат жауаптарының бағалануы</h1><p>Пайдаланушылар берген анонимді бағалар.</p></div>
+</header>
+<dl class="admin-summary">
+  <div><dt>Барлық баға</dt><dd>{{ feedback.total }}</dd></div>
+  <div><dt>Пайдалы</dt><dd>{{ feedback.positive }}</dd></div>
+  <div><dt>Түзету қажет</dt><dd>{{ feedback.total - feedback.positive }}</dd></div>
+  <div><dt>Оң пікір үлесі</dt><dd>{% if feedback.total %}{{ (100 * feedback.positive / feedback.total)|round|int }}%{% else %}—{% endif %}</dd></div>
+</dl>
+<section class="admin-panel" aria-labelledby="recent-feedback">
+  <div class="admin-panel-head"><div><h2 id="recent-feedback">Соңғы бағалаулар</h2>{% if feedback.recent %}<p>Соңғы {{ feedback.recent|length }} баға</p>{% endif %}</div></div>
+  {% if feedback.recent %}
+    {% set sources = {'faq': 'Білім қоры', 'wikipedia': 'Wikipedia', 'web': 'Веб-іздеу', 'ai': 'AI', 'chat': 'Чат', 'none': 'Дереккөзсіз', 'guide': 'Нұсқаулық', 'university': 'Университет дерегі'} %}
+    <div class="admin-table-wrap" tabindex="0" role="region" aria-label="Чат бағалары">
+      <table class="admin-table">
+        <thead><tr><th scope="col">Сұрақ</th><th scope="col">Дереккөз</th><th scope="col">Баға</th><th scope="col">Уақыты</th></tr></thead>
+        <tbody>
+        {% for item in feedback.recent %}
+          <tr>
+            <td class="admin-table-text">{{ item.question }}</td><td>{{ sources.get(item.source, item.source) }}</td>
+            <td><span class="admin-chip {{ 'admin-chip-mint' if item.rating == 1 else 'admin-chip-amber' }}">{{ 'Пайдалы' if item.rating == 1 else 'Түзету қажет' }}</span></td>
+            <td>{{ date_label(item.created_at) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    {{ empty('Әзірге бағалау жоқ', 'Баға беру батырмалары чат жауаптарының астында орналасқан.', 'message-circle') }}
+  {% endif %}
+</section>
+{% endblock %}

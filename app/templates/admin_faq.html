@@ -1,0 +1,87 @@
+{% extends "admin_base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_admin_ui.html" import empty, confirm_post with context %}
+{% block title %}FAQ басқару · TALAP AI{% endblock %}
+{% block admin_content %}
+<header class="admin-page-head">
+  <div><h1>Жиі қойылатын сұрақтар</h1><p>Білім қорындағы сұрақтар, жауаптар және санаттар.</p></div>
+  {% if categories %}<a class="admin-button" href="{{ url_for('main.admin_faq_new') }}">+ Жаңа жазба</a>{% endif %}
+</header>
+
+<div class="admin-manage-tools">
+  <details class="admin-panel admin-manage" id="admin-categories"{% if not categories or request.args.get('manage') == 'categories' %} open{% endif %}>
+    <summary>{{ icon('library', 18) }} Санаттар <span class="admin-chip">{{ categories|length }}</span></summary>
+    <div class="admin-manage-body">
+      <form method="post" action="{{ url_for('main.admin_category_new') }}" class="admin-filter">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Санат атауы <input type="text" name="name" maxlength="100" required></label>
+        <label>Белгіше <input type="text" name="icon" placeholder="Мысалы, 📚" maxlength="8"></label>
+        <button class="admin-button" type="submit">Санат қосу</button>
+      </form>
+      {% if categories %}
+        <ul class="admin-queue admin-queue-compact">
+          {% for category in categories %}
+            <li>
+              <span class="admin-queue-name">{{ category.icon }} {{ category.name }} <small class="admin-table-note">({{ category.faq_count }})</small></span>
+              {% if category.faq_count == 0 %}
+                {{ confirm_post(url_for('main.admin_category_delete', category_id=category.id), 'Жою', 'Бос санатты жоюды растаңыз.', term='Санатты жою') }}
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </details>
+
+  <details class="admin-panel admin-manage">
+    <summary>{{ icon('download', 18) }} CSV импорттау</summary>
+    <div class="admin-manage-body">
+      <form method="post" action="{{ url_for('main.admin_faq_import') }}" enctype="multipart/form-data" class="admin-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="faq-csv">FAQ тізімі бар CSV файлы</label>
+        <input id="faq-csv" type="file" name="file" accept=".csv,text/csv" required>
+        <small>Бағандар — <code>category,question,answer,keywords</code>. UTF-8 кодтамасын және қордағы санат атауларын пайдаланыңыз.</small>
+        <div><button type="submit" class="admin-button">Файлды импорттау</button></div>
+      </form>
+    </div>
+  </details>
+</div>
+
+<section class="admin-panel">
+  <form method="get" class="admin-filter">
+    <label>Санат
+      <select name="category">
+        <option value="">Барлық санаттар</option>
+        {% for category in categories %}<option value="{{ category.id }}" {{ 'selected' if selected == category.id }}>{{ category.icon }} {{ category.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="admin-filter-grow">Сұрақ немесе кілт сөз
+      <input type="search" name="q" value="{{ q }}" placeholder="Мысалы, жатақхана">
+    </label>
+    <button class="admin-button" type="submit">Сүзу</button>
+    {% if selected or q %}<a class="admin-text-link" href="{{ url_for('main.admin_faq') }}">Тазарту</a>{% endif %}
+  </form>
+  {% if items %}
+    <div class="admin-table-wrap" tabindex="0" role="region" aria-label="FAQ жазбалары">
+      <table class="admin-table">
+        <thead><tr><th scope="col">Сұрақ</th><th scope="col">Санат</th><th scope="col">Әрекеттер</th></tr></thead>
+        <tbody>
+        {% for item in items %}
+          <tr>
+            <td class="admin-table-text"><a href="{{ url_for('main.admin_faq_edit', faq_id=item.id) }}">{{ item.question }}</a></td>
+            <td>{{ item.category }}</td>
+            <td><div class="admin-row-actions">
+              <a class="admin-text-link" href="{{ url_for('main.admin_faq_edit', faq_id=item.id) }}">Өңдеу</a>
+              {{ confirm_post(url_for('main.admin_faq_delete', faq_id=item.id), 'Жою', 'Бұл FAQ жазбасы білім қорынан жойылады.', term='Жазбаны жою') }}
+            </div></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="admin-table-note">Көрсетілгені — {{ items|length }} жазба.</p>
+  {% else %}
+    {{ empty('Жазба табылмады', 'Басқа сүзгіні таңдап көріңіз.' if selected or q else ('Білім қорын толтыру үшін алғашқы сұрақты қосыңыз.' if categories else 'Сұрақ енгізу үшін алдымен санат қосыңыз.'), 'library') }}
+  {% endif %}
+</section>
+{% endblock %}

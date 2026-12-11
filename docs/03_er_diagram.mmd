@@ -1,0 +1,37 @@
+erDiagram
+    categories ||--o{ faq : groups
+    faq |o--o{ query_log : matches
+
+    categories {
+        integer id PK
+        text name UK
+        text icon
+    }
+    faq {
+        integer id PK
+        integer category_id FK
+        text question
+        text answer
+        text keywords
+    }
+    query_log {
+        integer id PK
+        text query_text
+        integer matched_faq_id FK
+        real score
+        integer answered
+        text created_at
+        text source
+    }
+    admins {
+        integer id PK
+        text username UK
+        text password_hash
+    }
+    chat_feedback {
+        integer id PK
+        text question
+        text source
+        integer rating
+        text created_at
+    }

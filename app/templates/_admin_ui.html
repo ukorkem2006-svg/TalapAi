@@ -1,0 +1,23 @@
+{% from "_icons.html" import icon %}
+{% macro empty(title, note, glyph='info') %}
+  <div class="admin-empty">
+    <span class="admin-glyph">{{ icon(glyph, 20) }}</span>
+    <div><strong>{{ title }}</strong>{% if note %}<p>{{ note }}</p>{% endif %}</div>
+  </div>
+{% endmacro %}
+
+{% macro confirm_post(action, label, message, fields={}, term='Растау') %}
+  <details class="admin-confirm">
+    <summary>{{ label }}</summary>
+    <form method="post" action="{{ action }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% for name, value in fields.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <p>{{ message }}</p>
+      <button class="admin-button admin-button-danger" type="submit">{{ term }}</button>
+    </form>
+  </details>
+{% endmacro %}
+
+{% macro date_label(value) %}
+  <time datetime="{{ value }}">{{ value[:10] }} · {{ value[11:16] }}</time>
+{% endmacro %}
